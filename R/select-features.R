@@ -46,6 +46,12 @@
 #' @export
 select_features <- function(model, .data) {
   ft <- get_model_features(model)
+
+  if ( any(!ft %in% names(.data)) ) {
+    ft <- sapply(names(.data), \(.x) grep(.x, ft, fixed = TRUE)) |>
+      keep_it(has_length) |> names()
+  }
+
   if ( any(!ft %in% names(.data)) ) {
     stop(
       "There are missing model features in data set.\n",
