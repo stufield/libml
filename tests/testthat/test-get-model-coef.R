@@ -81,6 +81,7 @@ test_that("`get_model_coef()` returns correct coefs for class 'naiveBayes'", {
 
 # caret Logistic model ----
 test_that("`get_model_coef()` correct coefs for train:logistic regression", {
+  testthat::skip_if_not_installed("caret")
   withr::local_package("caret")
   t_crtl <- caret::trainControl(method = "repeatedcv")
   model  <- withr::with_seed(12345,
@@ -98,6 +99,7 @@ test_that("`get_model_coef()` correct coefs for train:logistic regression", {
 
 # caret Regression model ----
 test_that("`get_model_coef()` correct coefs for train:linear regression", {
+  testthat::skip_if_not_installed("caret")
   withr::local_package("caret")
   t_crtl <- caret::trainControl(method = "repeatedcv")
   model  <- withr::with_seed(12345,

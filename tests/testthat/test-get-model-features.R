@@ -67,6 +67,7 @@ test_that("`get_model_features()` returns correct features for class 'survreg'",
 
 # caret Logistic model ----
 test_that("`get_model_features()` correct features for train:logistic regression", {
+  skip_if_not_installed("caret")
   t_crtl <- caret::trainControl(method = "repeatedcv")
   model  <- caret::train(Species ~ ., data = tr_iris, trControl = t_crtl,
                          method = "glm")
@@ -78,6 +79,7 @@ test_that("`get_model_features()` correct features for train:logistic regression
 
 # caret Regression model ----
 test_that("`get_model_features()` correct features for train:linear regression", {
+  skip_if_not_installed("caret")
   data        <- simdata
   fts         <- attributes(data)$sig_feats$reg
   caret_data  <- data[, c(fts, "reg_response")]
