@@ -11,14 +11,18 @@
 #' @param data A `data.frame` containing "x" and "y" coordinates corresponding
 #'   to an empirical ROC curve. This is result of a call to [roc_xy()], and
 #'   corresponds to the `1 - "tnr"` and `"tpr"` values respectively.
-#' @param size `numeric(1)`. Size of points. Similar to `cex`
-#'   of [graphics::points()]. Modifying `size` will not affect the plot if
-#'   `shape` is set to `NULL` (the default). See [geom_point())].
+#'
 #' @param lwd `numeric(1)`. Line width (see [par()]).
+#'
 #' @param shape `numeric(1)`. Shape of points (between 0 and 25),
 #'   similar to `pch` of [graphics::points()]. See [geom_point()].
+#'
+#' @param size `numeric(1)`. Size of points if `shape != NULL`.
+#'   Similar to `cex` of [graphics::points()].
+#'
 #' @param outline `logical(1)`. Should black outlines be drawn around
 #'   the main plot line?
+#'
 #' @param ... Additional arguments passed to [layer()],
 #'   often `lty`, `shape`, `lwd`, etc.
 #'

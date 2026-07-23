@@ -73,11 +73,8 @@ Must be added individually to each plot.}
 \item{shape}{\code{numeric(1)}. Shape of points (between 0 and 25),
 similar to \code{pch} of \code{\link[graphics:points]{graphics::points()}}. See \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
 
-\item{size}{\code{numeric(1)}. Size of points. Similar to \code{cex}
-of \code{\link[graphics:points]{graphics::points()}}. Modifying \code{size} will not affect the plot if
-\code{shape} is set to \code{NULL} (the default). See [geom_point())].
-
-[geom_point())]: R:geom_point())}
+\item{size}{\code{numeric(1)}. Size of points if \code{shape != NULL}.
+Similar to \code{cex} of \code{\link[graphics:points]{graphics::points()}}.}
 
 \item{cutoff}{\code{numeric(1)}. The decision cutoff, aka operating point,
 for the \emph{positive} classes. By default, the operating point is
@@ -141,18 +138,19 @@ pred <- withr::with_seed(8,
         )
 
 plot_emp_roc(true, pred, pos_class = "disease", col = "dodgerblue")
-plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE, boxes = FALSE,
-             col = "red")
+plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE,
+             boxes = FALSE, col = "red")
 
-plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE, shape = 21,
-             col = "green")
+plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE,
+             shape = 21, col = "green")
 plot_emp_roc(true, pred, pos_class = "disease", boot_auc = TRUE,
              col = "royalblue")
 
 plot_emp_roc(true, pred, pos_class = "disease", plot_fit = "both",
              col = "purple")
-plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE, ci95 = FALSE,
-             auc = FALSE, cutoff = NA, col = 2, lwd = 4) # curve only; no cutoff
+plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE,
+             ci95 = FALSE, auc = FALSE, cutoff = NA,
+             col = 2, lwd = 4) # curve only; no cutoff
 
 # Debugging with `debug = TRUE` displays
 # curve points to the console

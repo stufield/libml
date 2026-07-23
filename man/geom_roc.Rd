@@ -70,11 +70,8 @@ a warning. If \code{TRUE}, missing values are silently removed.}
 \item{shape}{\code{numeric(1)}. Shape of points (between 0 and 25),
 similar to \code{pch} of \code{\link[graphics:points]{graphics::points()}}. See \code{\link[ggplot2:geom_point]{ggplot2::geom_point()}}.}
 
-\item{size}{\code{numeric(1)}. Size of points. Similar to \code{cex}
-of \code{\link[graphics:points]{graphics::points()}}. Modifying \code{size} will not affect the plot if
-\code{shape} is set to \code{NULL} (the default). See [geom_point())].
-
-[geom_point())]: R:geom_point())}
+\item{size}{\code{numeric(1)}. Size of points if \code{shape != NULL}.
+Similar to \code{cex} of \code{\link[graphics:points]{graphics::points()}}.}
 
 \item{lwd}{\code{numeric(1)}. Line width (see \code{\link[=par]{par()}}).}
 

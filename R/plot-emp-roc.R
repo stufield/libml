@@ -15,52 +15,69 @@
 #'   Zero indexing is used, thus `add = 0L` (default) refers to a new plot
 #'   and `add = 1L` will add a ROC layer to the existing plot and
 #'   correctly position the `AUC` annotations shifted accordingly.
+#'
 #' @param auc `logical(1)`. Should the AUC be printed on the plot?
+#'
 #' @param auc_pos `numeric(1)` in \verb{[0, 1]} indicating where to
 #'   place the AUC text. Must be of `length == 2L`, indicating the
 #'   x-axis and y-axis positions, respectively. By default, the AUC
 #'   will be placed slightly to the right of center of the plot.
+#'
 #' @param auc_size `numeric(1)`. The size for the AUC text.
+#'
 #' @param adj `numeric(1)` in \verb{[0, 1]}. Coordinates that are
 #'   used to align the AUC text.
+#'
 #' @param auc_shift The vertical (downward) shift between AUC text values if
 #'   multiple ROCs are plotted.
+#'
 #' @param ci95 `logical(1)`. Should any confidence intervals be plotted?
+#'
 #' @param cutoff `numeric(1)`. The decision cutoff, aka operating point,
 #'   for the *positive* classes. By default, the operating point is
 #'   set to 0.5. Alternatively, choosing a negative number calculates
 #'   the cutoff corresponding to the maximum _perpendicular_ distance
 #'   between the curve and the unit diagonal. The CI95 of the operating
 #'   point (boxes) can be omitted by setting `cutoff = NA`.
+#'
 #' @param cutoff_size `numeric(1)` in \verb{[0, 1]}, the character
 #'   size for the cutoff point symbol.
+#'
 #' @param cutoff_shape `numeric(1)`. The point symbol used for the
 #'   cutoff point plotted on the ROC. Defaults to a diamond (`23`).
+#'
 #' @param boxes `logical(1)`. Should confidence interval boxes be
 #'   drawn (showing the joint CI95 of the sensitivity and
 #'   specificity confidence intervals) at the cutoff point?
+#'
 #' @param box_alpha `numeric(1)` in \verb{[0, 1]}, the shading
 #'   transparency for the confidence interval box at a given cutoff.
+#'
 #' @param auc_label `character(1)`. Adds an additional label to
 #'   the AUC text, i.e.
 #'   `"AUC = 0.99", with label "Extra Text": "Extra Text AUC = 0.99")`.
 #'   Must be added individually to each plot.
+#'
 #' @param plot_fit `logical(1)`. Should a maximum-likelihood
 #'   (or least-squares if ML fails) fit of the curve be plotted?
 #'   If `plot_fit = TRUE`, only the fit will be plotted, without the
 #'   empirical ROC.
 #'   Can also be `plot_fit = "both"`, where a fit will be *added*
 #'   to the empirical ROC.
+#'
 #' @param debug `logical(1)`. Should debugging mode be activated?
 #'   When activated, annotates the values of the plotting steps at
 #'   each cutoff, prints the "positive class", prints the prediction
 #'   data to the console, and various other internal objects useful
 #'   for debugging.
+#'
 #' @param boot_auc `logical(1)`. Should bootstrap confidence
 #'   intervals of AUC be calculated?
+#'
 #' @param do_grid `logical(1)`. Should grid lines be added to the ROC?
 #'
 #' @return A ROC curve is plotted and its corresponding AUC is returned.
+#'
 #' @author Michael R. Mehan, Stu Field
 #' @seealso [create_roc_data()], [roc_xy()], [geom_roc()]
 #'
@@ -72,18 +89,19 @@
 #'         )
 #'
 #' plot_emp_roc(true, pred, pos_class = "disease", col = "dodgerblue")
-#' plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE, boxes = FALSE,
-#'              col = "red")
+#' plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE,
+#'              boxes = FALSE, col = "red")
 #'
-#' plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE, shape = 21,
-#'              col = "green")
+#' plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE,
+#'              shape = 21, col = "green")
 #' plot_emp_roc(true, pred, pos_class = "disease", boot_auc = TRUE,
 #'              col = "royalblue")
 #'
 #' plot_emp_roc(true, pred, pos_class = "disease", plot_fit = "both",
 #'              col = "purple")
-#' plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE, ci95 = FALSE,
-#'              auc = FALSE, cutoff = NA, col = 2, lwd = 4) # curve only; no cutoff
+#' plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE,
+#'              ci95 = FALSE, auc = FALSE, cutoff = NA,
+#'              col = 2, lwd = 4) # curve only; no cutoff
 #'
 #' # Debugging with `debug = TRUE` displays
 #' # curve points to the console
@@ -99,7 +117,8 @@
 #' plot_emp_roc(true, pred, pos_class = "disease", col = "firebrick3") +
 #'   plot_emp_roc(true2, pred2, pos_class = "disease",
 #'                col = "dodgerblue", add = 1)
-#' @importFrom ggplot2 geom_ribbon geom_point geom_text geom_segment annotate
+#' @importFrom ggplot2 geom_ribbon geom_point geom_text
+#' @importFrom ggplot2 geom_segment annotate
 #' @export
 plot_emp_roc <- function(truth, predicted, pos_class,
                          auc = TRUE, add = 0L, boot_auc = FALSE,
@@ -158,24 +177,28 @@ plot_emp_roc <- function(truth, predicted, pos_class,
 
   if ( do_grid ) {
     # Adding in a set of custom gridlines, if specified by the user
-    p <- p + geom_abline(slope = 1, intercept = 0, size = 0.2,
+    p <- p + geom_abline(slope = 1, intercept = 0, linewidth = 0.2,
                          linetype = "dashed", color = "grey") +
-    theme(panel.grid.minor = element_line(linetype = "dashed",
-                                          color = "#B9BDBE", size = 0.2),
-          panel.grid.major = element_line(linetype = "dashed",
-                                          color = "#B9BDBE", size = 0.2))
+    theme(
+      panel.grid.minor = element_line(linetype = "dashed",
+                                      color = "#B9BDBE",
+                                      linewidth = 0.2),
+      panel.grid.major = element_line(linetype = "dashed",
+                                      color = "#B9BDBE",
+                                      linewidth = 0.2)
+    )
   }
 
   g <- list() # Initializing list to store annotations
 
   # Stores ROC curve & additional annotation geoms as lists,
   # enabling layering w/ another ROC plot (when add = TRUE)
-  r <- list(geom_roc(data = as.data.frame(xy), aes(x = x, y = y),
+  r <- list(geom_roc(data     = as.data.frame(xy), aes(x = x, y = y),
                      col      = col,
                      outline  = outline,
                      lwd      = lwd,
                      lty      = 1,
-                     shape    = if ( debug ) 13 else shape,
+                     shape    = if (debug) 13 else shape, # shape can be NULL
                      size     = ifelse(debug, 2, size)))
 
   f <- list(geom_rocfit(data = as.data.frame(xy),
@@ -291,8 +314,9 @@ plot_emp_roc <- function(truth, predicted, pos_class,
 
   if ( debug ) {
     print(as_tibble(roc_df))
-    message("Please note: the 'size' and 'shape' arguments are locked
-            when in debugging mode and cannot be modified.")
+    signal_info(
+      "Please note: the 'size' and 'shape' arguments are locked",
+      "when in debugging mode and cannot be modified.")
     p + g
   } else if ( add ) {
     invisible(g) # Returns the "window dressing" (aka annotations) only
