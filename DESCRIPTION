@@ -28,6 +28,7 @@ Imports:
     kknn,
     purrr,
     randomForest,
+    rlang,
     tibble,
     tidyr,
     withr
