@@ -8,6 +8,7 @@
 #' @importFrom ggplot2 ggplot aes scale_color_manual stat_ecdf
 #' @importFrom ggplot2 coord_cartesian scale_x_continuous
 #' @importFrom ggplot2 scale_y_continuous labs
+#' @importFrom rlang enquo enquos
 #'
 #' @noRd
 plot_cdf <- function(data, var, group = NULL, xlim = NULL, ...) {
