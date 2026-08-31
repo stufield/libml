@@ -35,7 +35,7 @@ plot_boot_roc <- function(truth, predicted, pos_class, shade_color = "black",
   withr::with_seed(r_seed, {
     # Bootstrapping the original datasets (truth & predicted) 'nboot' times
     boots <- replicate(nboot, {
-      idx <- sample(seq_len(length(truth)), replace = TRUE)
+      idx <- sample(seq_along(truth), replace = TRUE)
       data.frame(truth = truth[idx], predicted = predicted[idx])
     }, simplify = FALSE)
   })
