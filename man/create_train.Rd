@@ -33,6 +33,8 @@ for more information about factor levels.}
 containing values to generate either CDFs or PDFs.}
 
 \item{density}{\code{logical(1)}. Should smoothed densities PDF be plotted?}
+
+\item{log}{\code{logical(1)}. Should values of \code{ft} be log10-transformed?}
 }
 \value{
 A \code{tibble} with an additional \code{tr_data} class.

@@ -141,6 +141,8 @@ print.tr_data <- function(x, ...) {
 #' @param ft The naked string name of a column in `x`
 #'   containing values to generate either CDFs or PDFs.
 #'
+#' @param log `logical(1)`. Should values of `ft` be log10-transformed?
+#'
 #' @param density `logical(1)`. Should smoothed densities PDF be plotted?
 #'
 #' @examples
