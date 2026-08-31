@@ -10,15 +10,14 @@ create_train(data, ..., group_var, classes = NULL)
 
 is.tr_data(data)
 
-\method{plot}{tr_data}(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
+\method{plot}{tr_data}(x, ft, density = FALSE, log = FALSE, ...)
 }
 \arguments{
 \item{data}{A \code{data.frame} used to create a training data set.}
 
 \item{...}{Arguments passed to \code{\link[dplyr:filter]{dplyr::filter()}} used to subset \emph{rows}.
 If passing to the S3 plot method for \code{tr_data} class objects,
-additional arguments are passed to \code{\link[SomaPlotr:plotCDF]{SomaPlotr::plotCDFbyGroup()}}
-via the \code{...}.}
+additional arguments are passed to S3 plotting routines.}
 
 \item{group_var}{\code{character(1)}. Can be quoted or unquoted.
 Must be a column name of \code{data}.}
@@ -30,14 +29,10 @@ for more information about factor levels.}
 
 \item{x}{A \code{tr_data} object.}
 
-\item{ft}{\code{character(1)}. The name of a column in \code{data}
-containing values to generate CDFs or PDFs.}
+\item{ft}{The naked string name of a column in \code{x}
+containing values to generate either CDFs or PDFs.}
 
-\item{main}{\code{character(1)}. Title for the plot. See \code{\link[ggplot2:labs]{ggplot2::ggtitle()}}.}
-
-\item{do_pdfs}{\code{logical(1)}. Should smoothed densities PDF be plotted?}
-
-\item{do_log}{\code{logical(1)}. Should values be log10-transformed?}
+\item{density}{\code{logical(1)}. Should smoothed densities PDF be plotted?}
 }
 \value{
 A \code{tibble} with an additional \code{tr_data} class.
@@ -88,21 +83,17 @@ tr2 <- create_train(iris, Species \%in\% classes,
                     group_var = Species, classes = rev(classes))
 tr2
 # S3 plot method
-ft <- "Sepal.Length"  # random feature
-plot(tr, ft)
+# "Sepal.Length"  # random feature
+plot(tr, Sepal.Length)
 
-plot(tr, ft, cols = c("blue", "red"))
+plot(tr, Sepal.Length, log = TRUE)   # log10-transform
 
-plot(tr, ft, cols = c("black", "black"))   # b/w
+plot(tr, Sepal.Length, density = TRUE)
 
-plot(tr, ft, do_pdfs = TRUE)
-
-plot(tr, ft, do_pdfs = TRUE, cols = c("blue", "red"))
+plot(tr, Sepal.Length, density = TRUE, fill = TRUE)
 }
 \seealso{
 \code{\link[dplyr:filter]{dplyr::filter()}}
-
-\code{\link[SomaPlotr:plotCDF]{SomaPlotr::plotCDFbyGroup()}}
 }
 \author{
 Stu Field

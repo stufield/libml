@@ -33,8 +33,8 @@ fit_nb(x, ...)
   x,
   data,
   features,
-  plot_type = c("pdf", "cdf", "log_odds"),
   x_lab = "value",
+  plot_type = c("pdf", "cdf", "log_odds"),
   id,
   ...
 )
@@ -43,8 +43,8 @@ fit_nb(x, ...)
   x,
   data,
   features,
-  plot_type = c("pdf", "cdf", "log_odds"),
   x_lab = "value",
+  plot_type = c("pdf", "cdf", "log_odds"),
   id,
   ...
 )
@@ -57,8 +57,7 @@ of predictors. If called from an S3 generic method (e.g.
 
 \item{...}{Additional arguments passed to the default \code{\link[=fit_nb]{fit_nb()}}
 default method. Currently not used in the \code{predict} or \code{print} S3 methods,
-but is used in the S3 plot method, arguments passed to
-\code{\link[SomaPlotr:plotCDF]{SomaPlotr::plotCDFlist()}} or \code{\link[SomaPlotr:plotPDF]{SomaPlotr::plotPDFlist()}}.}
+but is used in the S3 plot methods.}
 
 \item{y}{\code{factor(n)}. If not passing a formula, a factor with
 true class names for each sample (row) in \code{x}.}
@@ -96,14 +95,14 @@ string determining the plot type, currently either CDF or PDF (default).}
 \item{threshold}{\code{numeric(1)}. Indicating the minimum probability
 a prediction can take.}
 
-\item{features}{An optional feature specifying which subset of model features
-to plot. If missing, all features are plotted.}
-
-\item{plot_type}{\code{character(1)}. A string determining the plot type, currently
-either a probability density function (PDF, default), CDF, or log-odds
-plots. Matched via \code{\link[=match.arg]{match.arg()}}.}
+\item{features}{An optional feature specifying which subset of
+model features to plot. If missing, all features are plotted.}
 
 \item{x_lab}{\code{character(1)}. Optional label for the x-axis.}
+
+\item{plot_type}{\code{character(1)}. A string determining the plot
+type, currently either a probability density function (PDF),
+CDF, or log-odds plots. Will be matched via \code{\link[=match.arg]{match.arg()}}.}
 
 \item{id}{\code{integer(n)} or \code{character(n)}. Optional identifier of
 a specific sample to plot on top of either PDFs or CDFs.
@@ -173,10 +172,18 @@ table(predict(m2, iris, type = "class"), iris$Species) # approx same (Gaussian d
 
 # Plotting
 plot(m2, tr_iris)
-plot(m2, tr_iris, id = 20)      # sample 20 is definitely "virginica"
+
+plot(m2, tr_iris, fill = TRUE)
+
+plot(m2, tr_iris, id = 20)  # sample 20 definitely "virginica"
+
 plot(m1, tr_iris, plot_type = "cdf")  # plot type CDF
+
 plot(m2, tr_iris, features = "Sepal.Length", id = 70)  # 1 feature
-plot(m1, tr_iris, plot_type = "cdf", lty = "longdash") # pass-through of lty
+
+# plot log-odds
+plot(m1, tr_iris, plot_type = "log")  # standard NB
+plot(m2, tr_iris, plot_type = "log")  # compare space at boundary
 }
 \references{
 This function was \emph{heavily} influenced by \code{\link[e1071:naiveBayes]{e1071::naiveBayes()}}
@@ -185,7 +192,7 @@ See David Meyer <email: David.Meyer@R-project.org>.
 \seealso{
 \code{\link[helpr:fit_gauss]{helpr::fit_gauss()}}
 
-\code{\link[=plot_log_odds]{plot_log_odds()}}, \code{\link[SomaPlotr:plotPDF]{SomaPlotr::plotPDFlist()}}, \code{\link[SomaPlotr:plotCDF]{SomaPlotr::plotCDFlist()}}
+\code{\link[=plot_log_odds]{plot_log_odds()}}
 
 The \verb{fit*()} family:
 \code{\link{fit_gbm}()},

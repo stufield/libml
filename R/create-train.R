@@ -15,8 +15,7 @@
 #' @param data A `data.frame` used to create a training data set.
 #' @param ... Arguments passed to [filter()] used to subset *rows*.
 #'   If passing to the S3 plot method for `tr_data` class objects,
-#'   additional arguments are passed to [SomaPlotr::plotCDFbyGroup()]
-#'   via the `...`.
+#'   additional arguments are passed to S3 plotting routines.
 #' @param group_var `character(1)`. Can be quoted or unquoted.
 #'   Must be a column name of `data`.
 #' @param classes Either `NULL`, where no factor conversion will be
@@ -138,36 +137,35 @@ print.tr_data <- function(x, ...) {
 #'   for a specific feature in a "tr_data" object.
 #'
 #' @param x A `tr_data` object.
-#' @param ft `character(1)`. The name of a column in `data`
-#'   containing values to generate CDFs or PDFs.
-#' @param main `character(1)`. Title for the plot. See [ggplot2::ggtitle()].
-#' @param do_log `logical(1)`. Should values be log10-transformed?
-#' @param do_pdfs `logical(1)`. Should smoothed densities PDF be plotted?
 #'
-#' @seealso [SomaPlotr::plotCDFbyGroup()]
+#' @param ft The naked string name of a column in `x`
+#'   containing values to generate either CDFs or PDFs.
+#'
+#' @param density `logical(1)`. Should smoothed densities PDF be plotted?
+#'
 #' @examples
 #' # S3 plot method
-#' ft <- "Sepal.Length"  # random feature
-#' plot(tr, ft)
+#' # "Sepal.Length"  # random feature
+#' plot(tr, Sepal.Length)
 #'
-#' plot(tr, ft, cols = c("blue", "red"))
+#' plot(tr, Sepal.Length, log = TRUE)   # log10-transform
 #'
-#' plot(tr, ft, cols = c("black", "black"))   # b/w
+#' plot(tr, Sepal.Length, density = TRUE)
 #'
-#' plot(tr, ft, do_pdfs = TRUE)
-#'
-#' plot(tr, ft, do_pdfs = TRUE, cols = c("blue", "red"))
+#' plot(tr, Sepal.Length, density = TRUE, fill = TRUE)
+#' @importFrom rlang := enquo
 #' @export
-plot.tr_data <- function(x, ft, main = ft, do_pdfs = FALSE,
-                         do_log = TRUE, ...) {
-  if ( do_log ) {
-    x[[ft]] <- log10(x[[ft]])
-  }
-  if ( do_pdfs ) {
-    p_fun <- SomaPlotr::plotPDFbyGroup
-  } else {
-    p_fun <- SomaPlotr::plotCDFbyGroup
-  }
+plot.tr_data <- function(x, ft, density = FALSE, log = FALSE, ...) {
+  ft <- enquo(ft)
   gr <- str2lang(attr(x, "response_var"))
-  p_fun(data = x, apt = ft, group.var = !!gr, main = main, ...)
+  if ( log ) {
+    x <- mutate(x, !!ft := log10(!!ft))
+  }
+  if ( density ) {
+    p_fun <- plot_pdf
+  } else {
+    p_fun <- plot_cdf
+  }
+  x |>
+    p_fun(!!ft, group = !!gr, ...)
 }

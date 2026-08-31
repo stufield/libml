@@ -25,8 +25,7 @@
 #'   The default (`0`) disables Laplace smoothing.
 #' @param ... Additional arguments passed to the default [fit_nb()]
 #'   default method. Currently not used in the `predict` or `print` S3 methods,
-#'   but is used in the S3 plot method, arguments passed to
-#'   [SomaPlotr::plotCDFlist()] or [SomaPlotr::plotPDFlist()].
+#'   but is used in the S3 plot methods.
 #' @param keep.data Logical. Should the training data used to fit the model be
 #'   included in the model object? When building thousands of models, this can
 #'   become a memory issue and thus the default is `FALSE`.
@@ -294,32 +293,44 @@ predict.libml_nb <- function(object, newdata,
 #' @describeIn fit_nb
 #'   S3 plot method for `libml_nb`.
 #'
-#' @param features An optional feature specifying which subset of model features
-#'   to plot. If missing, all features are plotted.
-#' @param plot_type `character(1)`. A string determining the plot type, currently
-#'   either a probability density function (PDF, default), CDF, or log-odds
-#'   plots. Matched via [match.arg()].
+#' @param features An optional feature specifying which subset of
+#'   model features to plot. If missing, all features are plotted.
+#'
 #' @param x_lab `character(1)`. Optional label for the x-axis.
+#'
+#' @param plot_type `character(1)`. A string determining the plot
+#'   type, currently either a probability density function (PDF),
+#'   CDF, or log-odds plots. Will be matched via [match.arg()].
+#'
 #' @param id `integer(n)` or `character(n)`. Optional identifier of
 #'   a specific sample to plot on top of either PDFs or CDFs.
 #'   Either an index of the sample row in the `data`, or its `rowname`.
 #'
 #' @return `plot.libml_nb`: A plot, either a list of
 #'   PDFs/CDFs, or a log-odds plot.
-#' @seealso [plot_log_odds()], [SomaPlotr::plotPDFlist()], [SomaPlotr::plotCDFlist()]
+#'
+#' @seealso [plot_log_odds()]
 #'
 #' @examples
 #' # Plotting
 #' plot(m2, tr_iris)
-#' plot(m2, tr_iris, id = 20)      # sample 20 is definitely "virginica"
+#'
+#' plot(m2, tr_iris, fill = TRUE)
+#'
+#' plot(m2, tr_iris, id = 20)  # sample 20 definitely "virginica"
+#'
 #' plot(m1, tr_iris, plot_type = "cdf")  # plot type CDF
+#'
 #' plot(m2, tr_iris, features = "Sepal.Length", id = 70)  # 1 feature
-#' plot(m1, tr_iris, plot_type = "cdf", lty = "longdash") # pass-through of lty
+#'
+#' # plot log-odds
+#' plot(m1, tr_iris, plot_type = "log")  # standard NB
+#' plot(m2, tr_iris, plot_type = "log")  # compare space at boundary
 #' @importFrom dplyr all_of
 #' @export
-plot.libml_nb <- function(x, data, features,
+plot.libml_nb <- function(x, data, features, x_lab = "value",
                           plot_type = c("pdf", "cdf", "log_odds"),
-                          x_lab = "value", id, ...) {
+                          id, ...) {
 
   if ( missing(data) && inherits(x$data, "data.frame") ) {
     data <- x$data
@@ -355,30 +366,37 @@ plot.libml_nb <- function(x, data, features,
   data <- dplyr::select(data, all_of(c(features, response)))
 
   if ( plot_type == "pdf" ) {
-    p <- lapply(features, function(ft) {
+    gg <- lapply(features, function(ft) {
        if ( is.null(id) ) {
          ablines <- NULL
        } else {
          ablines <- data[id, ft, drop = TRUE]
        }
        title <- tg[[ft]] %||% ft
-       split(data[[ft]], data[[response]]) |>
-         SomaPlotr::plotPDFlist(x.lab = x_lab, ablines = ablines, ...,
-                                main = title)
-      })
+       p <- data |>
+         plot_pdf(!!str2lang(ft), !!str2lang(response), ...) +
+         labs(x = x_lab, title = title)
+        if ( !is.null(ablines) ) {
+          p <- p + geom_vline(xintercept = ablines, linetype = "dashed")
+        }
+       p
+    }) |> invisible()
 
   } else if ( plot_type == "cdf" ) {
-
-    p <- lapply(features, function(ft) {
+    gg <- lapply(features, function(ft) {
        if ( is.null(id) ) {
          ablines <- NULL
        } else {
          ablines <- data[id, ft, drop = TRUE]
        }
        title <- tg[[ft]] %||% ft
-       split(data[[ft]], data[[response]]) |>
-         SomaPlotr::plotCDFlist(x.lab = x_lab, ablines = ablines, ...,
-                                main = title)
+       p <- data |>
+         plot_cdf(!!str2lang(ft), !!str2lang(response), ...) +
+         labs(x = x_lab, title = title)
+        if ( !is.null(ablines) ) {
+          p <- p + geom_vline(xintercept = ablines, linetype = "dashed")
+        }
+       p
       }) |> invisible()
 
   } else if ( plot_type == "log_odds" ) {
@@ -388,12 +406,15 @@ plot.libml_nb <- function(x, data, features,
         value(x$levels), ".", call. = FALSE
       )
     }
-    pred <- predict(x, newdata = data, type = "posterior")[, 2L]
-    p    <- plot_log_odds(truth     = data[[response]],
-                          predicted = pred,
-                          pos_class = get_pos_class(x))
+    pos_class <- get_pos_class(x)
+    pred <- calc_predictions(x, newdata = data, type = type)
+    gg   <- plot_log_odds(
+      truth     = data[[response]],
+      predicted = pred[[paste0("prob_", pos_class)]],
+      pos_class = pos_class
+    )
   }
-  p
+  gg
 }
 
 

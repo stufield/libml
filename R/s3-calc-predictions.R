@@ -93,7 +93,8 @@ helpr::calc_predictions
 #' @export
 calc_predictions.libml_nb <- function(model, newdata, cutoff = 0.5, ...) {
   test <- select_features(model, newdata)
-  p    <- predict(model, newdata = test, type = "raw")
+  p    <- predict(model, newdata = test, type = "raw") |>
+    as_tibble()   # catch for matrix from naiveBayes method
   pos  <- get_pos_class(model)
   if ( length(model$levels) > 2L ) {
     # if multi-class; ignore cutoff and use max.prob
