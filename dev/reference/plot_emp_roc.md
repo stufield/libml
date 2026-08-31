@@ -106,12 +106,8 @@ plot_emp_roc(
 
 - size:
 
-  `numeric(1)`. Size of points. Similar to `cex` of
+  `numeric(1)`. Size of points if `shape != NULL`. Similar to `cex` of
   [`graphics::points()`](https://rdrr.io/r/graphics/points.html).
-  Modifying `size` will not affect the plot if `shape` is set to `NULL`
-  (the default). See \[geom_point())\].
-
-  \[geom_point())\]: R:geom_point())
 
 - cutoff:
 
@@ -212,12 +208,12 @@ pred <- withr::with_seed(8,
 
 plot_emp_roc(true, pred, pos_class = "disease", col = "dodgerblue")
 
-plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE, boxes = FALSE,
-             col = "red")
+plot_emp_roc(true, pred, pos_class = "disease", ci95 = TRUE,
+             boxes = FALSE, col = "red")
 
 
-plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE, shape = 21,
-             col = "green")
+plot_emp_roc(true, pred, pos_class = "disease", ci95 = FALSE,
+             shape = 21, col = "green")
 
 plot_emp_roc(true, pred, pos_class = "disease", boot_auc = TRUE,
              col = "royalblue")
@@ -226,8 +222,9 @@ plot_emp_roc(true, pred, pos_class = "disease", boot_auc = TRUE,
 plot_emp_roc(true, pred, pos_class = "disease", plot_fit = "both",
              col = "purple")
 
-plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE, ci95 = FALSE,
-             auc = FALSE, cutoff = NA, col = 2, lwd = 4) # curve only; no cutoff
+plot_emp_roc(true, pred, pos_class = "disease", plot_fit = TRUE,
+             ci95 = FALSE, auc = FALSE, cutoff = NA,
+             col = 2, lwd = 4) # curve only; no cutoff
 
 
 # Debugging with `debug = TRUE` displays
@@ -274,8 +271,7 @@ plot_emp_roc(true, pred, pos_class = "disease", debug = TRUE,
 #> 10  0.757     9    41     1    49        0.18        0.98 0.9   0.544
 #> # ℹ 90 more rows
 #> # ℹ 3 more variables: mcc <dbl>, perpD <dbl>, YoudenJ <dbl>
-#> Please note: the 'size' and 'shape' arguments are locked
-#>             when in debugging mode and cannot be modified.
+#> ℹ Please note: the 'size' and 'shape' arguments are locked when in debugging mode and cannot be modified.
 
 
 # Multiple curves can be drawn on the same plot

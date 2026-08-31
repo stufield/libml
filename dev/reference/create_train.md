@@ -15,7 +15,7 @@ create_train(data, ..., group_var, classes = NULL)
 is.tr_data(data)
 
 # S3 method for class 'tr_data'
-plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
+plot(x, ft, density = FALSE, log = FALSE, ...)
 ```
 
 ## Arguments
@@ -29,9 +29,8 @@ plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
   Arguments passed to
   [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
   used to subset *rows*. If passing to the S3 plot method for `tr_data`
-  class objects, additional arguments are passed to
-  [`SomaPlotr::plotCDFbyGroup()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
-  via the `...`.
+  class objects, additional arguments are passed to S3 plotting
+  routines.
 
 - group_var:
 
@@ -51,21 +50,12 @@ plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
 
 - ft:
 
-  `character(1)`. The name of a column in `data` containing values to
-  generate CDFs or PDFs.
+  The naked string name of a column in `x` containing values to generate
+  either CDFs or PDFs.
 
-- main:
-
-  `character(1)`. Title for the plot. See
-  [`ggplot2::ggtitle()`](https://ggplot2.tidyverse.org/reference/labs.html).
-
-- do_pdfs:
+- density:
 
   `logical(1)`. Should smoothed densities PDF be plotted?
-
-- do_log:
-
-  `logical(1)`. Should values be log10-transformed?
 
 ## Value
 
@@ -91,8 +81,6 @@ class1\\, i.e. the positive class is 2!
 ## See also
 
 [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
-
-[`SomaPlotr::plotCDFbyGroup()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
 
 ## Author
 
@@ -165,21 +153,15 @@ tr2
 #> 10          4.9         3.1          1.5         0.1 versicolor
 #> # ℹ 90 more rows
 # S3 plot method
-ft <- "Sepal.Length"  # random feature
-plot(tr, ft)
-#> Registered S3 method overwritten by 'SomaPlotr':
-#>   method   from      
-#>   plot.Map SomaDataIO
+# "Sepal.Length"  # random feature
+plot(tr, Sepal.Length)
 
 
-plot(tr, ft, cols = c("blue", "red"))
+plot(tr, Sepal.Length, log = TRUE)   # log10-transform
 
 
-plot(tr, ft, cols = c("black", "black"))   # b/w
+plot(tr, Sepal.Length, density = TRUE)
 
 
-plot(tr, ft, do_pdfs = TRUE)
-
-
-plot(tr, ft, do_pdfs = TRUE, cols = c("blue", "red"))
+plot(tr, Sepal.Length, density = TRUE, fill = TRUE)
 ```
