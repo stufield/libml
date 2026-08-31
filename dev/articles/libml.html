@@ -78,14 +78,13 @@ classification performance metrics, and ROC plotting.</p>
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
 <p>The <code>libml</code> package provides functions to create training
-datasets, perform univariate tests (via the
-<code><a href="../reference/calc_univariate.html">calc_univariate()</a></code>, train classifiers, and plot ROC curves.
-The models types supported in this package are primarily geared
-toward:</p>
+datasets, perform univariate tests (via the [calc_univariate()], train
+classifiers, and plot ROC curves. The models types supported in this
+package are primarily geared toward:</p>
 <ul>
+<li>Logistic regression</li>
 <li>Naive Bayes</li>
 <li>Random forest</li>
-<li>Logistic regression</li>
 </ul>
 <p>There is also limited support for <code>k</code>-nearest neighbors
 models. With the exception of “robust” Naive Bayes, these models are
@@ -99,7 +98,7 @@ a <code>tr_data</code> object is defined for use in this package. The
 “Response” column is a <code>factor</code> class, ordered so that the
 <em>positive</em> class is the <strong>second</strong> label. These
 <code>tr_data</code> data frames can be created using the
-<code><a href="../reference/create_train.html">create_train()</a></code> function.</p>
+[create_train()] function.</p>
 <p>ROC curves and other related functions all on a standard input
 consisting of:</p>
 <ul>
@@ -117,13 +116,13 @@ order as <code>truth</code>) of class predictions</li>
 <div class="section level3">
 <h3 id="training-data">Training Data<a class="anchor" aria-label="anchor" href="#training-data"></a>
 </h3>
-<p>Training data objects created using <code><a href="../reference/create_train.html">create_train()</a></code> from
-an <code>data.frame</code> object. The <code><a href="../reference/create_train.html">create_train()</a></code>
-function can subset the data based on the i information passed in the
-<code>...</code> (passed to <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code> and are labeled
-by the <code>group_var =</code> argument. A “Response” column to the end
-of the data frame corresponding to the classes. The negative and
-positive classes are the grouped according to this column and a
+<p>Training data objects created using [create_train()] from an
+<code>data.frame</code> object. The [create_train()] function can subset
+the data based on the information passed in the <code>...</code> (passed
+to <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code> and are labeled by the
+<code>group_var =</code> argument. A “Response” column to the end of the
+data frame corresponding to the classes. The negative and positive
+classes are the grouped according to this column and a
 <code><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">dplyr::group_by()</a></code> call, creating a “grouped tibble” object.
 For example: consider the simple case where groupings are defined by a
 single meta data field called <code>Species</code>:</p>
@@ -167,10 +166,9 @@ and test sets is:</p>
 <p>This function fits a naive Bayes model using <em>robustly</em>
 calculated parameters, i.e. calculated using a least-squares fit to a
 Gaussian cumulative distribution function rather than simply
-<code>stats::mean()</code> and <code><a href="https://rdrr.io/r/stats/sd.html" class="external-link">stats::sd()</a></code>. This engine
-comes from <code>globalr::fit_gauss()</code>, with starting parameter
-values calculated via <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">stats::median()</a></code> and
-<code><a href="https://rdrr.io/r/stats/mad.html" class="external-link">stats::mad()</a></code> passed to <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls()</a></code>.</p>
+[stats::mean()] and [stats::sd()]. This engine comes from
+[helpr::fit_gauss()], with starting parameter values calculated via
+[stats::median()] and [stats::mad()] passed to [stats::nls()].</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">nb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_nb.html">fit_nb</a></span><span class="op">(</span><span class="va">Species</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
 <span><span class="va">nb</span></span>
@@ -203,7 +201,7 @@ dimensions:</p>
 <span>           F2    <span class="op">=</span> <span class="va">tr</span><span class="op">$</span><span class="va">Sepal.Length</span>,</span>
 <span>           class <span class="op">=</span> <span class="va">tr</span><span class="op">$</span><span class="va">Species</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/plot_bayes_boundary.html">plot_bayes_boundary</a></span><span class="op">(</span>pos_class <span class="op">=</span> <span class="st">"virginica"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="libml_files/figure-html/bayes-boundary-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="libml_files/figure-html/bayes-boundary-1.png" class="r-plt" alt="" width="576"></p>
 </div>
 </div>
 <div class="section level3">
@@ -211,7 +209,7 @@ dimensions:</p>
 </h3>
 <p>Random forest models are often used in proteomic analyses, and there
 are numerous functional tools to investigate and interrogate these
-models, e.g. <code><a href="../reference/get_gini.html">get_gini()</a></code>:</p>
+models, e.g. [get_gini()]:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">rf</span> <span class="op">&lt;-</span> <span class="fu">randomForest</span><span class="op">(</span><span class="va">Species</span> <span class="op">~</span> <span class="va">.</span>, data <span class="op">=</span> <span class="va">train</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/get_gini.html">get_gini</a></span><span class="op">(</span><span class="va">rf</span><span class="op">)</span></span>
@@ -229,11 +227,9 @@ models, e.g. <code><a href="../reference/get_gini.html">get_gini()</a></code>:<
 <h2 id="model-performance">Model Performance<a class="anchor" aria-label="anchor" href="#model-performance"></a>
 </h2>
 <p>As one might expect, there are numerous functions for evaluating
-model performance in <a href="../index.html"><code>libml</code></a>.
-Many S3 methods are provided to the S3 generic
-<code>globalr::calc_predictions</code>,
-e.g. <code><a href="../reference/s3-calc_predictions.html">calc_predictions.glm()</a></code>. The following are a few of the
-standard metrics:</p>
+model performance in <code>libml</code>. Many S3 methods are provided to
+the S3 generic [helpr::calc_predictions], e.g. [calc_predictions.glm()].
+The following are a few of the standard metrics:</p>
 <div class="section level3">
 <h3 id="confusion-matrix">Confusion Matrix<a class="anchor" aria-label="anchor" href="#confusion-matrix"></a>
 </h3>
@@ -301,8 +297,9 @@ standard metrics:</p>
 S3 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> generic for the <code>confusion.matrix</code>
 class:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/calc_confusion.html">calc_confusion</a></span><span class="op">(</span><span class="va">test</span><span class="op">$</span><span class="va">Species</span>, <span class="va">pred_rf</span><span class="op">$</span><span class="va">prob_virginica</span>,</span>
-<span>               pos_class <span class="op">=</span> <span class="st">"virginica"</span>, cutoff <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/calc_confusion.html">calc_confusion</a></span><span class="op">(</span></span>
+<span>  <span class="va">test</span><span class="op">$</span><span class="va">Species</span>, <span class="va">pred_rf</span><span class="op">$</span><span class="va">prob_virginica</span>,</span>
+<span>  pos_class <span class="op">=</span> <span class="st">"virginica"</span>, cutoff <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; ══ Confusion Matrix Summary ════════════════════════════════════════════════════════════════════════</span></span>
 <span><span class="co">#&gt; ── Confusion ───────────────────────────────────────────────────────────────────────────────────────</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -337,11 +334,10 @@ class:</p>
 <h3 id="roc">ROC<a class="anchor" aria-label="anchor" href="#roc"></a>
 </h3>
 <p>The primary function for creating ROC curves is called
-<code><a href="../reference/plot_emp_roc.html">plot_emp_roc()</a></code>, or plot empirical ROC curve. It can be
-called by providing both the <code>truth =</code> and
-<code>predicted =</code> argument vectors, as well as a
-<code>cutoff</code> for delineating the class labels (i.e. operating
-point default <code>= 0.5</code>).</p>
+[plot_emp_roc()], or plot empirical ROC curve. It can be called by
+providing both the <code>truth =</code> and <code>predicted =</code>
+argument vectors, as well as a <code>cutoff</code> for delineating the
+class labels (i.e. operating point default <code>= 0.5</code>).</p>
 <p>There is a confidence interval box drawn around the operating point
 that can be turned off using the <code>boxes =</code> argument.</p>
 <p>The <code><a href="../reference/plot_emp_roc.html">plot_emp_roc()</a></code> function has support for adding
@@ -359,11 +355,12 @@ adjusted using the <code>auc_shift =</code> argument.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_emp_roc.html">plot_emp_roc</a></span><span class="op">(</span><span class="va">test</span><span class="op">$</span><span class="va">Species</span>, <span class="va">pred_nb</span><span class="op">$</span><span class="va">prob_virginica</span>, pos_class <span class="op">=</span> <span class="st">"virginica"</span>,</span>
 <span>             col <span class="op">=</span> <span class="st">"blue"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="libml_files/figure-html/emp-roc-1.png" class="r-plt" alt="" width="672"></p>
+<p><img src="libml_files/figure-html/emp-roc-1.png" class="r-plt" alt="" width="576"></p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_emp_roc.html">plot_emp_roc</a></span><span class="op">(</span><span class="va">test</span><span class="op">$</span><span class="va">Species</span>, <span class="va">pred_rf</span><span class="op">$</span><span class="va">prob_virginica</span>, pos_class <span class="op">=</span> <span class="st">"virginica"</span>, </span>
+<code class="sourceCode R"><span></span>
+<span><span class="fu"><a href="../reference/plot_emp_roc.html">plot_emp_roc</a></span><span class="op">(</span><span class="va">test</span><span class="op">$</span><span class="va">Species</span>, <span class="va">pred_rf</span><span class="op">$</span><span class="va">prob_virginica</span>, pos_class <span class="op">=</span> <span class="st">"virginica"</span>, </span>
 <span>             col <span class="op">=</span> <span class="st">"red"</span>, plot_fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="libml_files/figure-html/emp-roc-2.png" class="r-plt" alt="" width="672"></p>
+<p><img src="libml_files/figure-html/emp-roc-2.png" class="r-plt" alt="" width="576"></p>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

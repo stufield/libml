@@ -57,6 +57,10 @@ plot(x, ft, density = FALSE, log = FALSE, ...)
 
   `logical(1)`. Should smoothed densities PDF be plotted?
 
+- log:
+
+  `logical(1)`. Should values of `ft` be log10-transformed?
+
 ## Value
 
 A `tibble` with an additional `tr_data` class. This object contains the
