@@ -20,10 +20,10 @@ set.seed(101)
 
 
 
-The `libml` package contains general functions 
-necessary for the analysis of biomarker data via statistical and 
-machine learning techniques, calculating KS distances, 
-k-fold cross-validation, classification performance metrics, and ROC plotting.
+The `libml` package contains general functions necessary for the
+analysis of biomarker data via statistical and machine learning
+techniques, calculating KS distances, k-fold cross-validation,
+classification performance metrics, and ROC plotting.
 
 
 ---------------------
@@ -31,28 +31,31 @@ k-fold cross-validation, classification performance metrics, and ROC plotting.
 
 ## Introduction
 
-The `libml` package provides functions to create training datasets, 
-perform univariate tests (via the `calc_univariate()`, train classifiers,
-and plot ROC curves. 
-The models types supported in this package are primarily geared toward:
+The `libml` package provides functions to create training datasets,
+perform univariate tests (via the [calc_univariate()], train
+classifiers, and plot ROC curves. The models types supported in this
+package are primarily geared toward:
 
+* Logistic regression
 * Naive Bayes
 * Random forest
-* Logistic regression
 
-There is also limited support for `k`-nearest neighbors models.  With the
-exception of "robust" Naive Bayes, these models are created using the
-associated R packages directly. The `libml` package provides wrappers for
-performing cross validation, making predictions, and creating ROC curves.
+There is also limited support for `k`-nearest neighbors models. With
+the exception of "robust" Naive Bayes, these models are created using
+the associated R packages directly. The `libml` package provides
+wrappers for performing cross validation, making predictions, and
+creating ROC curves.
 
-This package is biased toward *binary* classification and as a result many 
-of the functions assume only two classes exist. To keep track of which 
-class is the positive class, a `tibble` called a `tr_data` object is defined
-for use in this package. The "Response" column is a `factor` class, ordered
-so that the *positive* class is the **second** label. These `tr_data` data
-frames can be created using the `create_train()` function.
+This package is biased toward *binary* classification and as a result
+many of the functions assume only two classes exist. To keep track of
+which class is the positive class, a `tibble` called a `tr_data`
+object is defined for use in this package. The "Response" column is a
+`factor` class, ordered so that the *positive* class is the **second**
+label. These `tr_data` data frames can be created using the
+[create_train()] function.
 
-ROC curves and other related functions all on a standard input consisting of:
+ROC curves and other related functions all on a standard
+input consisting of:
 
 * **truth**: a vector of actual class labels
 * **predicted**: a *numeric* vector (in the same order as `truth`)
@@ -60,23 +63,21 @@ ROC curves and other related functions all on a standard input consisting of:
 
 
 
---------------------
-
+------
 
 
 ## Functionality
 ### Training Data
 
-Training data objects created using `create_train()` from an `data.frame`
-object.
-The `create_train()` function can subset the data based on the i
-information passed in the `...` (passed to `dplyr::filter()` and are labeled 
-by the `group_var =` argument.
-A "Response" column to the end of the data frame corresponding to the classes.
-The negative and positive classes are the grouped according to this column
-and a `dplyr::group_by()` call, creating a "grouped tibble" object.
-For example: consider the simple case where groupings are defined by a 
-single meta data field called `Species`:
+Training data objects created using [create_train()] from an
+`data.frame` object. The [create_train()] function can subset the data
+based on the information passed in the `...` (passed to
+`dplyr::filter()` and are labeled by the `group_var =` argument. A
+"Response" column to the end of the data frame corresponding to the
+classes. The negative and positive classes are the grouped according
+to this column and a `dplyr::group_by()` call, creating a "grouped
+tibble" object. For example: consider the simple case where groupings
+are defined by a single meta data field called `Species`:
 
 ```{r train}
 add_noise <- function(x) x + rnorm(length(x), sd = 3)
@@ -93,7 +94,7 @@ tr2 <- create_train(iris, Species == "setosa", Sepal.Length > 5,
 ```
 
 
----------------------
+-----
 
 
 ## Model Fitting
@@ -119,11 +120,12 @@ train <- dplyr::select(train, -id)      # remove identifier
 
 ### Robust Naive Bayes
 
-This function fits a naive Bayes model using *robustly* calculated parameters,
-i.e. calculated using a least-squares fit to a Gaussian cumulative distribution
-function rather than simply `stats::mean()` and `stats::sd()`. This engine
-comes from `globalr::fit_gauss()`, with starting parameter values calculated
-via `stats::median()` and `stats::mad()` passed to `stats::nls()`.
+This function fits a naive Bayes model using *robustly* calculated
+parameters, i.e. calculated using a least-squares fit to a Gaussian
+cumulative distribution function rather than simply [stats::mean()]
+and [stats::sd()]. This engine comes from [helpr::fit_gauss()], with
+starting parameter values calculated via [stats::median()] and
+[stats::mad()] passed to [stats::nls()].
 
 ```{r naiveBayes}
 nb <- fit_nb(Species ~ ., data = train)
@@ -132,9 +134,10 @@ nb
 
 #### Plotting a Bivariate Naive Bayes Boundary
 
-If you would like to see how a naive Bayes boundary looks in 2 dimensions:
+If you would like to see how a naive Bayes boundary
+looks in 2 dimensions:
 
-```{r bayes-boundary, fig.width = 7, fig.height = 7}
+```{r bayes-boundary, fig.width = 6, fig.height = 4}
 data.frame(F1    = tr$Petal.Length,
            F2    = tr$Sepal.Length,
            class = tr$Species) |>
@@ -145,9 +148,9 @@ data.frame(F1    = tr$Petal.Length,
 
 ### Random Forest
 
-Random forest models are often used in proteomic analyses, and there are
-numerous functional tools to investigate and interrogate these models,
-e.g. `get_gini()`:
+Random forest models are often used in proteomic analyses, and there
+are numerous functional tools to investigate and interrogate these
+models, e.g. [get_gini()]:
 
 ```{r randomForest}
 rf <- randomForest(Species ~ ., data = train)
@@ -156,16 +159,16 @@ get_gini(rf)
 
 
 
-----------------------
+------
 
 
 
 ## Model Performance
 
 As one might expect, there are numerous functions for evaluating model
-performance in [`libml`](../index.html). Many S3 methods are provided
-to the S3 generic `globalr::calc_predictions`, e.g. `calc_predictions.glm()`.
-The following are a few of the standard metrics:
+performance in `libml`. Many S3 methods are provided to the S3 generic
+[helpr::calc_predictions], e.g. [calc_predictions.glm()]. The
+following are a few of the standard metrics:
 
 ### Confusion Matrix
 
@@ -186,43 +189,48 @@ calc_confusion(test$Species, pred_rf$prob_virginica,
 
 ### Performance Stats
 
-Typical performance statistics can then be generated by calling the S3
-`summary()` generic for the `confusion.matrix` class:
+Typical performance statistics can then be generated by calling
+the S3 `summary()` generic for the `confusion.matrix` class:
 
 ```{r confusion-summary}
-calc_confusion(test$Species, pred_rf$prob_virginica,
-               pos_class = "virginica", cutoff = 0.5) |> summary()
+calc_confusion(
+  test$Species, pred_rf$prob_virginica,
+  pos_class = "virginica", cutoff = 0.5) |> summary()
 ```
 
 
----------------
+------
+
 
 ### ROC
 
-The primary function for creating ROC curves is called `plot_emp_roc()`, or
-plot empirical ROC curve. It can be called by providing both the `truth =` and
-`predicted =` argument vectors, as well as a `cutoff` for delineating the 
-class labels (i.e. operating point default `= 0.5`).
+The primary function for creating ROC curves is called
+[plot_emp_roc()], or plot empirical ROC curve. It can be called by
+providing both the `truth =` and `predicted =` argument vectors, as
+well as a `cutoff` for delineating the class labels (i.e. operating
+point default `= 0.5`).
 
-There is a confidence interval box drawn around the operating point that can 
-be turned off using the `boxes =` argument.
+There is a confidence interval box drawn around the operating point
+that can be turned off using the `boxes =` argument.
 
-The `plot_emp_roc()` function has support for adding multiple ROC curves to one
-plot using the `add =` argument. When this argument is set to `FALSE` (or 0)
-a new plot is created; however, when `add = TRUE` (or 1) a second ROC curve 
-is added and its corresponding AUC value is placed beneath the AUC for 
-the first ROC curve.
+The `plot_emp_roc()` function has support for adding multiple ROC
+curves to one plot using the `add =` argument. When this argument is
+set to `FALSE` (or 0) a new plot is created; however, when `add =
+TRUE` (or 1) a second ROC curve is added and its corresponding AUC
+value is placed beneath the AUC for the first ROC curve.
 
-When adding a multiple ROC curves, set `add =` to integers `> 1` and each
-successive AUC value will be placed below the previous. 
-The position and spacing of these AUC label can be adjusted using
-the `auc_shift =` argument.
+When adding a multiple ROC curves, set `add =` to integers `> 1` and
+each successive AUC value will be placed below the previous.  The
+position and spacing of these AUC label can be adjusted using the
+`auc_shift =` argument.
 
-A smoothed curve fit to the empirical ROC can be added using `plot_fit = TRUE`.
+A smoothed curve fit to the empirical ROC can be added
+using `plot_fit = TRUE`.
 
-```{r emp-roc, fig.width = 7, fig.height = 7}
+```{r emp-roc, fig.width = 6, fig.height = 6}
 plot_emp_roc(test$Species, pred_nb$prob_virginica, pos_class = "virginica",
              col = "blue")
+
 plot_emp_roc(test$Species, pred_rf$prob_virginica, pos_class = "virginica", 
              col = "red", plot_fit = TRUE)
 ```
