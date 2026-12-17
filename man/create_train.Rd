@@ -24,8 +24,11 @@ Must be a column name of \code{data}.}
 
 \item{classes}{Either \code{NULL}, where no factor conversion will be
 performed (default), or a string \code{character(2)} indicating \emph{first}
-and \emph{second} class labels respectively. See the Details section
-for more information about factor levels.}
+and \emph{second} class labels respectively. If these are the same 2
+labels as in the data, only the order of the levels changes. If both
+are new labels, the groups are renamed by position (alphabetical order
+of the original labels). Labels that only partly match are an error.
+See the Details section for more information about factor levels.}
 
 \item{x}{A \code{tr_data} object.}
 
