@@ -75,3 +75,10 @@ test_that("the `fit_logistic()` methods check `y`", {
   expect_error(fit_logistic(as.matrix(d)),
                "Must pass a `y` vector of true classes", fixed = TRUE)
 })
+
+test_that("the data frame method converts a non-factor `y`", {
+  d <- data.frame(tr_iris[, -5L])
+  m <- fit_logistic(d, y = as.character(tr_iris$Species))
+  expect_equal(m$classes, c("setosa", "virginica"))
+  expect_equal(unname(coef(m)), unname(coef(fit)), tolerance = 1e-6)
+})

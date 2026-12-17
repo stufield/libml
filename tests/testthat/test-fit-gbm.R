@@ -69,3 +69,17 @@ test_that("a character response is converted to a factor (formula method)", {
   expect_equal(nrow(pred), nrow(df))
   expect_equal(get_pos_class(m), "virginica")
 })
+
+test_that("the default method converts a non-factor `y`", {
+  m <- withr::with_seed(10, {
+    fit_gbm(tr_iris[, -5L], y = as.character(tr_iris$Species),
+            distribution = "bernoulli")
+  })
+  expect_s3_class(m$class, "factor")
+  expect_equal(levels(m$class), c("setosa", "virginica"))
+})
+
+test_that("the formula method needs a data frame", {
+  expect_error(fit_gbm(Species ~ ., data = as.matrix(tr_iris[, -5L])),
+               "handles data frames only")
+})
