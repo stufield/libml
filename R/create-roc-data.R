@@ -73,8 +73,9 @@ create_roc_data <- function(truth, predicted, pos_class, do.ci = FALSE,
 
   if ( do.ci ) {
     counts      <- table(truth)
-    n_disease   <- counts[[pos_class]]
-    n_control   <- counts[[setdiff(names(counts), pos_class)]]
+    # by *name*: a numeric `pos_class` (e.g. 1) would be an *index*
+    n_disease   <- counts[[as.character(pos_class)]]
+    n_control   <- sum(counts) - n_disease
     sens_limits <- calc_ci_binom(ret$sensitivity, n = n_disease, ci = sqrt(0.95))
     names(sens_limits) <- c("sens_lowerCI", "sens_upperCI")
     spec_limits <- calc_ci_binom(ret$specificity, n = n_control, ci = sqrt(0.95))
