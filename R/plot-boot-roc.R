@@ -27,7 +27,6 @@
 #' plot_boot_roc(true, pred2, pos_class = "disease", nboot = 200,
 #'               shade_color = "green", color = "red", add = TRUE)
 #' @importFrom stats quantile
-#' @importFrom purrr detect_index
 #' @export
 plot_boot_roc <- function(truth, predicted, pos_class, shade_color = "black",
                           nboot = 1000, r_seed = 101, add = FALSE, ...) {
@@ -40,21 +39,40 @@ plot_boot_roc <- function(truth, predicted, pos_class, shade_color = "black",
     }, simplify = FALSE)
   })
 
+  # A bootstrap sample can have only 1 class (small `n`, a rare class), for
+  # which there is no ROC. Drop those samples
+  has_2 <- vapply(boots, function(.x) {
+    length(unique(.x$truth == pos_class)) == 2L
+  }, NA)
+  if ( !all(has_2) ) {
+    warning(
+      "Dropped ", value(sum(!has_2)), " of ", value(nboot),
+      " bootstrap samples that had only 1 class.", call. = FALSE
+    )
+    boots <- boots[has_2]
+  }
+
   # Calculating AUCs for all bootstrapped datasets
   aucs <- vapply(boots, function(.x) {
     calc_emp_auc(.x$truth, .x$predicted, pos_class = pos_class)}, double(1))
 
   # Identifying AUC values @ the 2.5th percentile & 97.5th percentile
   qq <- quantile(aucs, probs = c(0.025, 0.975), names = FALSE)
-  hi <- detect_index(sort(aucs) > qq[2L], isTRUE)                    # first
-  lo <- detect_index(sort(aucs) < qq[1L], isTRUE, .dir = "backward") # last
+  sorted <- sort(aucs)
+  # first above the upper, last below the lower; if there is none (many
+  # tied AUCs) the largest and smallest. A 0 index (as `detect_index()` gave)
+  # was dropped silently, leaving 1 of the 2 curves
+  hi <- which(sorted > qq[2L])[1L]
+  lo <- rev(which(sorted < qq[1L]))[1L]
+  hi <- if ( is.na(hi) ) length(sorted) else hi
+  lo <- if ( is.na(lo) ) 1L else lo
 
   # Selecting corresponding bootstrapped datasets for the AUCs above
   boots <- boots[order(aucs)][c(lo, hi)]   # pull just upper & lower
 
   # Calculating CI95 for the chosen bootstrapped datasets
   ci95 <- lapply(boots, function(.x) { # boots now length = 2
-    pars <- calc_roc_fit(roc_xy(.x$truth, .x$predicted, pos_class))
+    pars <- .fit_roc_curve(roc_xy(.x$truth, .x$predicted, pos_class))
     x <- seq(0, 1, length = 100)
     y <- 1 - (1 - x^pars["beta"])^(1 / pars["alpha"])
     list(x = x, y = y)
@@ -71,15 +89,15 @@ plot_boot_roc <- function(truth, predicted, pos_class, shade_color = "black",
 
   # Setting up grid & plot theme
   p <- ggplot(rocxy, aes(x = x, y = y)) +
-    geom_abline(slope = 1, intercept = 0, size = 0.2,
+    geom_abline(slope = 1, intercept = 0, linewidth = 0.2,
                 linetype = "dashed", color = "grey") +
     libml_theme() +
     theme(panel.grid.minor = element_line(linetype = "dashed",
                                           color = "#B9BDBE",
-                                          size  = 0.2),
+                                          linewidth = 0.2),
           panel.grid.major = element_line(linetype = "dashed",
                                           color = "#B9BDBE",
-                                          size  = 0.2)) +
+                                          linewidth = 0.2)) +
     labs(x = "1 - Specificity", y = "Sensitivity")
 
   # Generating final ROC plot w/ boundary overlay

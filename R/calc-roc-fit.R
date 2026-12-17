@@ -82,3 +82,23 @@ calc_roc_fit <- function(xy, optim = c("ML", "LS"),
     }
   })
 }
+
+
+#' Fit the ROC curve by ML, or by LS if the ML did not converge
+#'
+#' @param xy A data frame of ROC `x` and `y`, see [calc_roc_fit()].
+#' @return The named `alpha` and `beta`; an error if neither fit converged.
+#' @noRd
+.fit_roc_curve <- function(xy) {
+  pars <- calc_roc_fit(xy, "ML")
+  if ( is.null(pars) ) {
+    pars <- calc_roc_fit(xy, "LS")
+  }
+  if ( is.null(pars) ) {
+    stop(
+      "Unable to fit the ROC curve: neither the maximum likelihood ",
+      "nor the least squares fit converged.", call. = FALSE
+    )
+  }
+  pars
+}
