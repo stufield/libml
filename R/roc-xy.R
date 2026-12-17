@@ -46,7 +46,10 @@
 roc_xy <- function(truth, predicted, pos_class) {
   stopifnot(
     length(truth) == length(predicted),
-    pos_class %in% truth
+    pos_class %in% truth,
+    # `NA`s sort last and tie with each other, giving a wrong curve silently
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted)
   )
 
   if ( is.factor(truth) && typeof(pos_class) == "character" ) {
