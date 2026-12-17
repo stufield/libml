@@ -131,3 +131,21 @@ test_that("`roc_xy()` more edge cases", {
   expect_warning(x <- roc_xy(as.integer(true), pred, 1L), NA) # no warning
   expect_equal(x, mat)
 })
+
+test_that("`roc_xy()` errors for missing values", {
+  # `NA` predictions sorted last and tied: a wrong curve with no message
+  msg <- "`truth` and `predicted` cannot have missing values."
+  expect_error(roc_xy(c("a", "b", "a", "b"), c(0.1, 0.9, NA, 0.8), "b"), msg,
+               fixed = TRUE)
+  expect_error(roc_xy(c("a", "b", NA, "b"), c(0.1, 0.9, 0.2, 0.8), "b"), msg,
+               fixed = TRUE)
+  expect_error(calc_emp_auc(c("a", "b", "a", "b"), c(0.1, 0.9, NA, 0.8), "b"),
+               "cannot have missing values")
+})
+
+test_that("`roc_xy()` is a diagonal when all predictions are tied", {
+  xy <- roc_xy(c("a", "b", "a", "b"), rep(0.5, 4L), "b")
+  expect_equal(xy[, "x"], xy[, "y"])
+  expect_equal(xy[nrow(xy), ], c(x = 1, y = 1))
+  expect_equal(calc_emp_auc(c("a", "b", "a", "b"), rep(0.5, 4L), "b"), 0.5)
+})
