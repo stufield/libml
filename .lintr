@@ -5,7 +5,6 @@ linters: linters_with_defaults(
   )
 exclusions: list(
   "R/create-train.R" = list(object_usage_linter = 80),
-  "R/select-features.R" = list(undesirable_linter = 51),
   "R/calc-auc.R"     = list(commented_code_linter = 168:171),
   "R/plot-emp-roc.R" = list(cyclocomp_linter = Inf, spaces_left_if_linter = 201),
   "R/RcppExports.R"  = list(trailing_blank_lines_linter = Inf),

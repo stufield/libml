@@ -48,8 +48,25 @@ select_features <- function(model, .data) {
   ft <- get_model_features(model)
 
   if ( any(!ft %in% names(.data)) ) {
-    ft <- sapply(names(.data), \(.x) grep(.x, ft, fixed = TRUE)) |>
-      keep_it(has_length) |> names()
+    # A model term can wrap a column, e.g. `log10(feat)`: match each term
+    # that is not a column to the columns whose name is in the term.
+    # A term with no column is an error. The previous version kept only
+    # the columns that matched, so a missing feature was dropped silently.
+    hits <- lapply(ft, function(.f) {
+      if ( .f %in% names(.data) ) {
+        .f
+      } else {
+        names(.data)[vapply(names(.data), grepl, NA, x = .f, fixed = TRUE)]
+      }
+    })
+    if ( any(lengths(hits) == 0L) ) {
+      stop(
+        "There are missing model features in data set.\n",
+        "Please check the column names and compare to those in the model.\n",
+        "Missing: ", value(ft[lengths(hits) == 0L]), call. = FALSE
+      )
+    }
+    ft <- names(.data)[names(.data) %in% unlist(hits)]  # data order
   }
 
   if ( any(!ft %in% names(.data)) ) {
