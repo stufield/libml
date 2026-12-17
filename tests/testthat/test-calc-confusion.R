@@ -170,3 +170,58 @@ test_that("confusion matrix S3 summary method gives expected values; cutoff = 0.
   # Print method
   expect_snapshot_output(sumry)
 })
+
+# Missing values and numeric/logical truth ----
+test_that("`calc_confusion()` errors for missing values", {
+  # `NA` predictions were dropped by `table()`: the counts did not
+  #   sum to `n`, and the AUC was wrong
+  msg <- "`truth` and `predicted` cannot have missing values."
+  expect_error(calc_confusion(true, replace(pred, 3L, NA), "disease"), msg,
+               fixed = TRUE)
+  expect_error(calc_confusion(replace(true, 3L, NA), pred, "disease"), msg,
+               fixed = TRUE)
+  expect_error(calc_confusion(true, pred, "disease", cutoff = NA),
+               "`cutoff` must be a single number.", fixed = TRUE)
+  expect_error(calc_confusion(true, pred, "disease", cutoff = c(0.2, 0.5)),
+               "`cutoff` must be a single number.", fixed = TRUE)
+})
+
+test_that("`calc_confusion()` accepts double and logical `truth`", {
+  # the error said "can easily be coerced", but these were rejected
+  ref <- calc_confusion(true, pred, "disease")
+  t01 <- as.numeric(true == "disease")
+  tlg <- true == "disease"
+  num <- calc_confusion(t01, pred, 1)
+  lgl <- calc_confusion(tlg, pred, TRUE)
+  expect_equal(c(num), c(ref))     # the same counts
+  expect_equal(c(lgl), c(ref))
+  expect_equal(attr(num, "auc"), attr(ref, "auc"))
+  expect_equal(attr(lgl, "brier"), attr(ref, "brier"))
+  expect_equal(summary(lgl)$metrics$estimate, summary(ref)$metrics$estimate)
+  expect_error(calc_confusion(list(1, 2), c(0.1, 0.9), 1),
+               "Please ensure 'truth' is a factor")
+})
+
+# Summary and print ----
+test_that("the summary metrics are `NA` or `NaN` when a class is not predicted", {
+  # every sample predicted negative: PPV, MCC cannot be calculated
+  cm <- calc_confusion(true, pred, "disease", cutoff = 2)
+  s  <- summary(cm)
+  expect_s3_class(s, "summary_confusion_matrix")
+  m <- s$metrics
+  expect_equal(m$estimate[m$metric == "Sensitivity"], 0)
+  expect_equal(m$estimate[m$metric == "Specificity"], 1)
+  expect_true(is.nan(m$estimate[m$metric == "PPV (Precision)"]))
+  expect_true(is.na(m$estimate[m$metric == "MCC"]))
+  expect_named(m, c("metric", "n", "estimate", "CI95_lower", "CI95_upper"))
+  expect_output(print(s), "Confusion Matrix Summary")
+})
+
+test_that("the confusion matrix has the positive class last, whatever the factor", {
+  a <- calc_confusion(factor(true, c("control", "disease")), pred, "disease")
+  b <- calc_confusion(factor(true, c("disease", "control")), pred, "disease")
+  expect_equal(a, b)    # the AUC attributes differ at 1e-16
+  expect_equal(c(a), c(b))
+  expect_equal(dimnames(a)$Truth, c("control", "disease"))
+  expect_equal(attr(a, "pos_class"), "disease")
+})

@@ -63,9 +63,16 @@
 #' @export
 calc_confusion <- function(truth, predicted, pos_class, cutoff = 0.5) {
 
-  stopifnot(length(truth) == length(predicted))
+  stopifnot(
+    length(truth) == length(predicted),
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted),
+    "`cutoff` must be a single number." =
+      is.numeric(cutoff) && length(cutoff) == 1L && !is.na(cutoff)
+  )
 
-  if ( !inherits(truth, c("factor", "character", "integer")) ) {
+  if ( !inherits(truth, c("factor", "character", "integer",
+                          "numeric", "logical")) ) {
     stop(
       "Please ensure 'truth' is a factor, or can easily be ",
       "coerced to one. Current class: ", value(class(truth)),
