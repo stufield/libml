@@ -164,3 +164,26 @@ test_that("`check_nb_bias()` flags features with an excessive influence", {
                 dimnames = list(c("a", "b"), c("f1", "f2")))
   expect_equal(check_nb_bias(bad), "f2")
 })
+
+# Discrete and integer predictors ----
+test_that("integer predictors use the mean and sd of each class", {
+  x <- data.frame(a = c(1L, 2L, 3L, 4L, 2L, 3L))
+  y <- factor(c("x", "x", "x", "y", "y", "y"))
+  m <- fit_nb(x, y = y)
+  tab <- m$tables$a
+  expect_equal(as.numeric(tab[, "mu"]), c(2, 3))
+  expect_equal(as.numeric(tab[, "sigma"]), c(1, 1))
+})
+
+test_that("categorical predictors give class-conditional proportions", {
+  x <- data.frame(a = c(1, 2, 3, 4.5, 2, 3.1),
+                  b = factor(c("u", "v", "u", "v", "u", "u")))
+  y <- factor(c("x", "x", "x", "y", "y", "y"))
+  m <- fit_nb(x, y = y)
+  expect_equal(as.numeric(m$tables$b), c(2 / 3, 2 / 3, 1 / 3, 1 / 3))  # by col
+  # Laplace smoothing adds to every cell
+  ms <- fit_nb(x, y = y, laplace = 1)
+  expect_equal(as.numeric(ms$tables$b), c(3 / 5, 3 / 5, 2 / 5, 2 / 5))
+  # `predict()` handles numeric features only
+  expect_error(predict(m, x), "All features must be numeric.", fixed = TRUE)
+})
