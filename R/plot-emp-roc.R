@@ -261,7 +261,7 @@ plot_emp_roc <- function(truth, predicted, pos_class,
     # each point, for debugging purposes
     g <- c(g, list(geom_text(data  = roc_df,
                           aes(x = 1 - specificity,
-                              y = specificity),
+                              y = sensitivity),
                           adj   = -0.25, size = 3, angle = -45,
                           label = sprintf("%0.3f", roc_df$cutoff)))
     )
