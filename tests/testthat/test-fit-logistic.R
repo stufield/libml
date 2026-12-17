@@ -51,3 +51,27 @@ test_that("all `fit_logistic()` methods return identical results", {
   expect_equal(fit[-skip], c[-skip], ignore_attr = TRUE)
   expect_equal(fit[-skip], d[-skip], ignore_attr = TRUE)
 })
+
+test_that("a feature named `y` is not overwritten by the response", {
+  # `x$y <- y` replaced the feature with the response, so the model
+  #   was silently fit without it
+  d <- data.frame(tr_iris[, -5L])
+  names(d)[1L] <- "y"
+  m_df  <- fit_logistic(d, y = tr_iris$Species)
+  m_mat <- fit_logistic(as.matrix(d), y = tr_iris$Species)
+  for ( m in list(m_df, m_mat) ) {
+    expect_true("y" %in% names(coef(m)))
+    expect_length(coef(m), 5L)
+  }
+  expect_equal(unname(coef(m_df)), unname(coef(fit)), tolerance = 1e-6)
+})
+
+test_that("the `fit_logistic()` methods check `y`", {
+  d <- data.frame(tr_iris[, -5L])
+  expect_error(fit_logistic(d), "Must pass `y` response if `x` is a data.frame.",
+               fixed = TRUE)
+  expect_error(fit_logistic(d, y = "not_a_column"),
+               "Unable to determine response variable", fixed = TRUE)
+  expect_error(fit_logistic(as.matrix(d)),
+               "Must pass a `y` vector of true classes", fixed = TRUE)
+})

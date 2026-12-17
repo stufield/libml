@@ -12,6 +12,13 @@ expand_grid <- function(...) {
   as_tibble(out)
 }
 
+# a name not in `taken`; used to add a response column to a data
+# frame of features without overwriting a feature of the same name
+.unique_name <- function(nm, taken) {
+  while ( nm %in% taken ) nm <- paste0(nm, "_")
+  nm
+}
+
 # @param x a tr_data object
 .get_response <- function(x) {
   attr(x, "response_var")

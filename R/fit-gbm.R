@@ -37,8 +37,10 @@ fit_gbm.default <- function(x, y, ...) {
   if ( !is.factor(y) ) {
     y <- as.factor(y)
   }
-  x$y <- as.numeric(y) - 1
-  fit <- gbm(y ~ ., data = x, ...)
+  # a feature already named "y" must not be overwritten
+  resp <- .unique_name("y", names(x))
+  x[[resp]] <- as.numeric(y) - 1
+  fit <- gbm(as.formula(paste(resp, "~ .")), data = x, ...)
   fit$class <- setNames(y, rownames(x))
   fit
 }
@@ -62,10 +64,12 @@ fit_gbm.formula <- function(formula, data, ...) {
   }
   response <- as.character(formula[[2L]])
   y <- data[[response]]
-  classes <- setNames(y, rownames(data))
   if ( !is.factor(y) ) {
     y <- as.factor(y)
   }
+  # `classes` is the factor: a character response had no `levels`, which
+  # `calc_predictions()` and `get_pos_class()` use
+  classes <- setNames(y, rownames(data))
   y <- as.numeric(y) - 1
   data[[response]] <- y
   fit <- gbm(formula, data = data, ...)
