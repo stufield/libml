@@ -106,3 +106,31 @@ test_that("`get_model_features()` throws errors when incorrect arguments are pas
     "The 'coefnames' element of the train object was empty"
   )
 })
+
+test_that("`get_model_features()` for `randomForest` falls back to the importance", {
+  rf <- randomForest::randomForest(x = data.frame(tr_iris[, -5L]),
+                                   y = tr_iris$Species, importance = TRUE)
+  expect_null(rf$terms)                      # no formula
+  expect_equal(get_model_features(rf), features)
+  rf$importance <- rf$importanceSD <- NULL   # `$` partly matches
+  expect_error(get_model_features(rf),
+               "Unable to determine the features in `randomForest` model.",
+               fixed = TRUE)
+})
+
+test_that("`get_model_features()` works for `lm`, `gbm`, `libml_nb`, `kknn`", {
+  expect_equal(get_model_features(stats::lm(Sepal.Length ~ Sepal.Width + Petal.Width,
+                                            data = tr_iris)),
+               c("Sepal.Width", "Petal.Width"))
+  gb <- withr::with_seed(1, fit_gbm(Species ~ ., data = tr_iris,
+                                    distribution = "bernoulli"))
+  expect_equal(get_model_features(gb), features)
+  expect_equal(get_model_features(fit_nb(Species ~ ., data = tr_iris)), features)
+  kk <- fit_kknn(Species ~ ., train = tr_iris[1:90, ], test = tr_iris[91:100, ])
+  expect_equal(get_model_features(kk), features)
+})
+
+test_that("`get_model_features()` removes the intercept for survival-like models", {
+  expect_equal(extract_feats(c("(Intercept)", "a", "Log(scale)", "*", "b")),
+               c("a", "b"))
+})
