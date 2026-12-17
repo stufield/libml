@@ -26,7 +26,14 @@
 #'
 #' @export
 calc_auc <- function(truth, predicted) {
+  stopifnot(
+    "`truth` and `predicted` must be of equal length." =
+      length(truth) == length(predicted),
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted)
+  )
   if ( !is.factor(truth) ) truth <- as.factor(truth)
+  truth <- droplevels(truth)   # unused levels are not classes
   levs <- levels(truth)
   tab  <- table(truth)
   stopifnot("`truth` is not binary." = length(tab) == 2L)  # must be binary
@@ -65,6 +72,13 @@ calc_auc <- function(truth, predicted) {
 #' @importFrom stats var
 #' @export
 calc_emp_auc <- function(truth, predicted, pos_class, ci95 = FALSE) {
+
+  stopifnot(
+    "`truth` and `predicted` must be of equal length." =
+      length(truth) == length(predicted),
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted)
+  )
 
   auc <- empAUC_cpp(roc_xy(truth, predicted, pos_class))
 
@@ -107,22 +121,18 @@ calc_pepe_auc <- function(truth, predicted, pos_class) {
   stopifnot(
     "`truth` and `predicted` must be of equal length." =
       length(truth) == length(predicted),
-    "`pos_class` must be in `truth`." = pos_class %in% truth
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted),
+    "`pos_class` must be in `truth`." = pos_class %in% truth,
+    "`truth` must have a negative class." = !all(truth == pos_class)
   )
-  idx     <- which(truth == pos_class)
-  pos_vec <- predicted[idx]
-  neg_vec <- predicted[-idx]
-  auc     <- double(1)
-  for ( neg_vote in neg_vec ) {
-    for ( pos_vote in pos_vec ) {
-      if ( pos_vote > neg_vote ) {
-        auc <- auc + 1.0
-      } else if ( pos_vote == neg_vote ) {
-        auc <- auc + 0.5
-      }
-    }
-  }
-  auc / length(pos_vec) / length(neg_vec)
+  pos_vec <- predicted[truth == pos_class]
+  neg_vec <- predicted[truth != pos_class]
+  # for each positive: the negatives it ranks above, ties count 1/2
+  wins <- vapply(pos_vec, function(.x) {
+    sum(.x > neg_vec) + 0.5 * sum(.x == neg_vec)
+  }, double(1L))
+  sum(wins) / length(pos_vec) / length(neg_vec)
 }
 
 
@@ -149,6 +159,11 @@ calc_pepe_auc <- function(truth, predicted, pos_class) {
 #' @export
 calc_boot_auc <- function(truth, predicted, pos_class,
                           nboot = 1000, r_seed = sample(1000, 1)) {
+  stopifnot(
+    "`nboot` must be a single whole number >= 1." =
+      is.numeric(nboot) && length(nboot) == 1L && !is.na(nboot) &&
+        nboot >= 1 && nboot == round(nboot)
+  )
   est <- calc_pepe_auc(truth, predicted, pos_class)   # empirical AUC estimate
   # bench::mark(
   #   emp  = calc_emp_auc(truth, predicted, pos_class),
@@ -160,9 +175,20 @@ calc_boot_auc <- function(truth, predicted, pos_class,
   })
   boot_pop <- vapply(boots, function(.x) { # iterate AUC over boots
       df <- .data[.x, ]
+      # a bootstrap sample can have only 1 class (small `n`, or a rare class)
+      if ( length(unique(df$truth == pos_class)) < 2L ) {
+        return(NA_real_)
+      }
       # Pepe's AUC is MUCH faster than empirical AUC
       calc_pepe_auc(df$truth, df$predicted, pos_class = pos_class)
     }, FUN.VALUE = 0.1)
-  ci95 <- quantile(boot_pop, probs = c(0.025, 0.975), names = FALSE) # CI95
+  if ( anyNA(boot_pop) ) {
+    warning(
+      "Dropped ", value(sum(is.na(boot_pop))), " of ", value(nboot),
+      " bootstrap samples that had only 1 class.", call. = FALSE
+    )
+  }
+  ci95 <- quantile(boot_pop, probs = c(0.025, 0.975), names = FALSE,
+                   na.rm = TRUE) # CI95
   list(auc = est, lower.limit = ci95[1L], upper.limit = ci95[2L])
 }
