@@ -92,7 +92,7 @@ fit_logistic.data.frame <- function(x, y = NULL, strip = FALSE, ...) {
       call. = FALSE
     )
   }
-  fit_logistic(formula, data = x)
+  fit_logistic(formula, data = x, strip = strip)
 }
 
 #' @describeIn fit_logistic
@@ -118,5 +118,5 @@ fit_logistic.matrix <- function(x, y, strip = FALSE, ...) {
       call. = FALSE
     )
   }
-  fit_logistic(x = x, y = y)
+  fit_logistic(x = x, y = y, strip = strip)
 }

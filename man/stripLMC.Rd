@@ -12,16 +12,19 @@ stripLMC(x)
 \value{
 A stripped down (size) \code{"lm"} or \code{"glm"} object.
 For \code{"lm"} class, removes or sets -> 0 these elements:
-- \code{model}
-- \code{fitted}
+- \code{y}, \code{x}, \code{model}
+- \code{fitted.values}
 - \code{assign}
 - \code{effects}
 - \code{xlevels}
+- \code{call}
 For \code{"glm"} class, removes or sets to \code{0} these elements:
-- \code{linear.predictors}
-- \code{terms}
-- \code{formula}
-- \code{family} (\code{family}, \code{link}, \code{linkfun}, and \code{linkinv} remain)
+- \code{model}, \code{data}
+- \code{fitted.values}, \code{linear.predictors}
+- \code{effects}, \code{weights}
+- \code{call}
+- parts of \code{family} (\code{family}, \code{link}, \code{linkfun}, and \code{linkinv} remain)
+- the environments of \code{terms}, \code{formula} and \code{family}
 }
 \description{
 Strips linear model (\code{"lm"} or \code{"glm"}) object components

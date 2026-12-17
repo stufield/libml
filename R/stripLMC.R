@@ -9,16 +9,19 @@
 #'
 #' @return A stripped down (size) `"lm"` or `"glm"` object.
 #'   For `"lm"` class, removes or sets -> 0 these elements:
-#'     - `model`
-#'     - `fitted`
+#'     - `y`, `x`, `model`
+#'     - `fitted.values`
 #'     - `assign`
 #'     - `effects`
 #'     - `xlevels`
+#'     - `call`
 #'   For `"glm"` class, removes or sets to `0` these elements:
-#'     - `linear.predictors`
-#'     - `terms`
-#'     - `formula`
-#'     - `family` (`family`, `link`, `linkfun`, and `linkinv` remain)
+#'     - `model`, `data`
+#'     - `fitted.values`, `linear.predictors`
+#'     - `effects`, `weights`
+#'     - `call`
+#'     - parts of `family` (`family`, `link`, `linkfun`, and `linkinv` remain)
+#'     - the environments of `terms`, `formula` and `family`
 #'
 #' @author Stu Field
 #' @seealso [glm()], [lm()], [summary()], [residuals()]
@@ -59,7 +62,7 @@ stripLMC.lm <- function(x) {
   x$y <- numeric(0)
   x$x <- matrix(0)
   x$model <- data.frame()
-  x$fitted <- numeric(0)
+  x$fitted.values <- numeric(0)
   rownames(x$model) <- NULL
   x$assign  <- numeric(0)
   x$effects <- numeric(0)
@@ -74,7 +77,7 @@ stripLMC.lm <- function(x) {
 stripLMC.glm <- function(x) {
   x$model <- data.frame()
   x$effects <- numeric(0)
-  x$fitted  <- numeric(0)
+  x$fitted.values <- numeric(0)
   x$linear.predictors <- numeric(0)
   x$weights <- numeric()
   x$data <- data.frame()
