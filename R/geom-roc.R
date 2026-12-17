@@ -127,11 +127,8 @@ geom_rocfit <- function(mapping = NULL, data = NULL, stat = "identity",
   if ( is.null(data) ) {
     stop("Must pass `data =` when calling `geom_rocfit()`", call. = FALSE)
   }
-  pars <- calc_roc_fit(data, "ML")
   # Attempts Least-Squares method if MaxLik didn't converge
-  if ( is.null(pars) ) {
-    pars <- calc_roc_fit(data, "LS")
-  }
+  pars <- .fit_roc_curve(data)
   # Define function to be used for plotting fit
   .rocFun <- function(x, alpha, beta) {
     1 - (1 - x^beta) ^ (1 / alpha)
