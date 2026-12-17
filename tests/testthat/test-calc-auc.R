@@ -66,3 +66,52 @@ test_that("the DeLong CI95 is a probability", {
   expect_equal(auc$auc, 0)
   expect_gte(auc$lower.limit, 0)
 })
+
+# calc_auc() ----
+test_that("`calc_auc()` calculates the rank AUC, always >= 0.5", {
+  truth <- c("a", "a", "b", "b")
+  expect_equal(calc_auc(truth, c(0.1, 0.2, 0.8, 0.9)), 1)
+  expect_equal(calc_auc(truth, c(0.9, 0.8, 0.2, 0.1)), 1)  # flipped to > 0.5
+  expect_equal(calc_auc(truth, c(0.1, 0.8, 0.2, 0.9)), 0.75)
+  expect_equal(calc_auc(factor(truth), c(0.1, 0.8, 0.2, 0.9)), 0.75)
+})
+
+test_that("`calc_auc()` ignores unused factor levels", {
+  # `table()` counts unused levels, so this was "`truth` is not binary"
+  f <- factor(c("a", "a", "b", "b"), levels = c("a", "b", "c"))
+  expect_equal(calc_auc(f, c(0.1, 0.2, 0.8, 0.9)), 1)
+  expect_error(calc_auc(c("a", "b", "c", "a"), runif(4)), "is not binary")
+})
+
+test_that("`calc_auc()` and `calc_emp_auc()` check lengths and missing values", {
+  # a short `predicted` was silently recycled: AUC 1, with no message
+  msg_len <- "`truth` and `predicted` must be of equal length."
+  msg_na  <- "cannot have missing values"
+  truth   <- c("a", "b", "a", "b")
+  for ( fn in list(calc_auc,
+                   function(...) calc_emp_auc(..., pos_class = "b"),
+                   function(...) calc_pepe_auc(..., pos_class = "b")) ) {
+    expect_error(fn(truth, c(0.1, 0.9, 0.2)), msg_len, fixed = TRUE)
+    expect_error(fn(truth, c(0.1, 0.9, NA, 0.8)), msg_na)
+    expect_error(fn(replace(truth, 1L, NA), c(0.1, 0.9, 0.2, 0.8)), msg_na)
+  }
+})
+
+# calc_pepe_auc() ----
+test_that("`calc_pepe_auc()` equals the empirical AUC, incl. ties", {
+  truth <- rep(c("a", "b"), each = 10L)
+  pred  <- c(0.3, 0.4, 0.6, 0.9, 0.2, 0.9, 0.9, 0.7, 0.6, 0.1,
+             0.4, 0.4, 0.9, 0.6, 1, 0.7, 0.9, 1.2, 0.6, 1)
+  expect_equal(calc_pepe_auc(truth, pred, "b"), 0.705)
+  expect_equal(calc_pepe_auc(truth, pred, "b"), calc_emp_auc(truth, pred, "b"))
+  expect_equal(calc_pepe_auc(df$true, df$pred, "disease"),
+               calc_emp_auc(df$true, df$pred, "disease"))
+})
+
+test_that("`calc_pepe_auc()` needs both classes", {
+  expect_error(calc_pepe_auc(c("a", "b"), c(0.1, 0.2), "c"),
+               "`pos_class` must be in `truth`.", fixed = TRUE)
+  # was `NaN`, no message
+  expect_error(calc_pepe_auc(c("b", "b"), c(0.1, 0.2), "b"),
+               "`truth` must have a negative class.", fixed = TRUE)
+})
