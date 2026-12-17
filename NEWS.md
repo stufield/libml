@@ -1,6 +1,97 @@
-# libml 0.0.1.9000 (devel)
+# libml (development version)
 
-* new dev here ...
+## Breaking changes
+
+No function is removed or renamed, and no signature changes. These calls used
+to run (or gave a wrong result) and now give an error or a different result:
+
+| Call                                                                                                             | Before                                                                                               | Now                                                                                                         |
+|------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
+| `create_train(classes = )` with the same 2 labels in another order                                               | Renamed the levels by position: the samples of one class got the label of the other (`rev(classes)`) | Only re-orders the levels; labels that only partly match, or a `group_var` that is not 2 groups, are errors |
+| `get_spec_cutoff()` and `get_max_cutoff()` with unsorted input                                                   | An arbitrary prediction (the walk assumed sorted input)                                              | The correct cutoff; `spec = 0` is the lowest prediction; a top negative with `spec = 1` is an error         |
+| `calc_emp_auc(ci95 = TRUE)` with tied predictions                                                                | Ties counted 0 for positives and 1 for negatives; limits could be above 1                            | DeLong ties (1/2), as `pROC::ci.auc()`; limits are in [0, 1]                                                |
+| `calc_auc()`, `calc_emp_auc()`, `calc_pepe_auc()`, `roc_xy()`, `calc_confusion()` with `NA` or different lengths | A wrong result with no message                                                                       | Error                                                                                                       |
+| `select_features()` with a missing model feature                                                                 | Dropped the feature silently                                                                         | Error that lists the missing features                                                                       |
+| `calc_predictions()` for `libml_nb` and `randomForest` with 3 or more classes                                    | Error "Non-binary classification model detected"                                                     | The class with the maximum probability                                                                      |
+| `fit_nb()` with a factor `y` with an unused level                                                                | Wrong classes in `predict()`, with no message                                                        | The unused level is dropped                                                                                 |
+| `create_roc_data(do.ci = TRUE)` with a numeric `pos_class`                                                       | CI95 used the count of the wrong class; `pos_class = 0` failed                                       | Counts by name                                                                                              |
+| `filter_roc_data(method = "value")` with `0` or `1`                                                              | Every row below 0.5 matched `0`                                                                      | Exact match                                                                                                 |
+| `fit_logistic()` or `fit_gbm()` with a feature named `y`                                                         | The feature was overwritten by the response                                                          | The response takes a free name                                                                              |
+| `stripLMC()` of `lm` or `glm`                                                                                    | `fitted.values` kept                                                                                 | `fitted.values` stripped                                                                                    |
+| `fit_logistic(strip = TRUE)` for a data frame or a matrix                                                        | Ignored                                                                                              | Honored                                                                                                     |
+| `kfold_cv(k = 1)`                                                                                                | Error "missing value where TRUE/FALSE needed"                                                        | Error that gives the range of `k`                                                                           |
+| `calc_boot_auc()` and `plot_boot_roc()` with a bootstrap sample of 1 class                                       | Error                                                                                                | Dropped, with a warning                                                                                     |
+| `plot_manhattan(type = "log2fc", as_pvalue = TRUE)`                                                              | An empty plot (all `NA`)                                                                             | Error                                                                                                       |
+| `calc_univariate()` with a missing `var`, or no numeric feature                                                  | An unclear error from `map()`                                                                        | A clear error                                                                                               |
+
+## Bug fixes
+
+* `create_train()` renamed the levels of the group by position when `classes`
+  had the same labels in another order. For the `classes = rev(classes)` of the
+  docs, the `setosa` rows were labeled `versicolor`. The unit tests only checked
+  the counts (50 and 50), so it was not seen. It is now only a re-order, and
+  2 new labels still rename.
+* `get_spec_cutoff()` walked down the classes in the order given, as if
+  sorted by decreasing prediction. `get_max_cutoff()` and the docs example gave
+  an arbitrary prediction as cutoff (0.207 in place of 0.659).
+* `calc_emp_auc(ci95 = TRUE)` did not count ties as 1/2 in the DeLong placement
+  values, so the limits were wrong when predictions are tied (checked against
+  `pROC::ci.auc()`). The limits are in [0, 1].
+* `calc_predictions()` for `libml_nb` and `randomForest` called
+  `get_pos_class()` (binary only) before the code for 3 or more classes, so
+  that code was never reached.
+* `stripLMC()` set `x$fitted`, a new element, in place of `fitted.values`. The
+  docs now list what is stripped. `fit_logistic()` ignored `strip` for data
+  frames and matrices.
+* `fit_nb()` with an unused factor level made the tables and the levels differ,
+  and `predict()` gave the wrong classes with no message.
+* `select_features()` dropped a missing model feature silently, in place of the
+  documented error.
+* `create_roc_data()` took the class counts by index, so a numeric `pos_class`
+  (e.g. `1`) used the count of the other class for the CI95, and `0` failed.
+* `filter_roc_data()` rounded a whole number `value` to tens, so `0` matched
+  every row with a value below 0.5.
+* `fit_logistic()` and `fit_gbm()` overwrote a feature named `y` with the
+  response. `fit_gbm()` with a formula and a character response had no `levels`
+  for `calc_predictions()`.
+* `add_ss_box()` called `graphics::par()`, which opened a graphics device and
+  wrote `Rplots.pdf` in the working directory from every `plot_emp_roc()` when
+  not interactive. The left and right sides of the box were swapped.
+* `plot_manhattan(as_pvalue = TRUE)` tested for a `type` that does not exist
+  ("median"), so it did not stop for log2FC, which has no p-values. The debug
+  labels of `plot_emp_roc()` were on the specificity, not the sensitivity.
+* `plot_boot_roc()` dropped a 0 index from `detect_index()` when many
+  bootstrap AUCs were tied, and failed if a fit did not converge. It and
+  `geom_rocfit()` give a clear error for the second case.
+* The deprecated `size` of `geom_abline()`, `geom_hline()` and `element_line()`
+  is `linewidth`.
+
+## Input checks
+
+* `calc_auc()`, `calc_emp_auc()`, `calc_pepe_auc()`, `roc_xy()` and
+  `calc_confusion()` stop for `NA`; the first three also for different
+  lengths. `calc_auc()` ignores unused factor levels, and `calc_confusion()`
+  takes a double or logical `truth`.
+* `calc_pepe_auc()` stops if there is no negative class (it was `NaN`).
+  `calc_boot_auc()` checks `nboot`, and drops the bootstrap samples with 1 class
+  with a warning (it stopped).
+* `get_spec_cutoff()` checks its input, and `kfold_cv()` requires `k >= 2`.
+* `predict()` for `libml_nb` lists the model features that are not in
+  `newdata` (it was an unclear message about numeric features).
+* `calc_univariate()` checks that `var` is a column of the data, and that
+  there are numeric features.
+
+## Dependencies
+
+* **purrr** is moved from `Imports` to `Suggests` (a vignette uses it);
+  `map()` and `detect_index()` are `lapply()` and `which()`.
+
+## Tests
+
+* Coverage of the unit tests is 98%, from 50%. `calc_univariate()`, the plot
+  functions, `stripLMC()`, `select_features()`, `add_ss_box()` and
+  the C++ ROC functions had no tests. The plots are checked from the data and
+  layers of the `ggplot`, not from images.
 
 # libml 0.0.1 :tada:
 
