@@ -245,3 +245,18 @@ test_that("`filter_roc_data()` checks the `value`", {
   f <- filter_roc_data(x, "mcc", "min")
   expect_false(anyNA(f$mcc))
 })
+
+# calc_roc_*() ----
+test_that("the ROC distance functions check `xy` and give known distances", {
+  expect_equal(calc_roc_perpendicular(c(0.5, 0.5)), 0)
+  expect_equal(calc_roc_perpendicular(c(0, 1)), sqrt(2) / 2)
+  expect_equal(calc_roc_perpendicular(c(1, 0)), sqrt(2) / 2)
+  expect_equal(calc_roc_corner(c(0, 1)), 0)
+  expect_equal(calc_roc_corner(c(1, 0)), sqrt(2))
+  for ( fn in list(calc_roc_perpendicular, calc_roc_corner) ) {
+    expect_error(fn("a"), "must be numeric")
+    expect_error(fn(c(0.1, 0.2, 0.3)), "length of `xy` must be 2.")
+    expect_error(fn(c(1.5, 1.5)), "cannot sum > 2")
+    expect_error(fn(c(-1, 0)), "must sum >= 0")
+  }
+})
