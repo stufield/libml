@@ -132,10 +132,18 @@ filter_roc_data <- function(roc_data, metric = c("YoudenJ", "sensitivity",
         "or between 0 and 1 for all other metrics.", call. = FALSE
       )
     }
-    decimals <- gsub("\\d+\\.", "0.", value)
-    n_digits <- nchar(decimals) - 2 # subtract 2 for the leading digit and the decimal
-    if ( value %in% round(roc_data[[metric]], n_digits) ) {
-      ret <- roc_data[round(roc_data[[metric]], n_digits) == value, ]
+    # the number of decimals in `value`; none for e.g. 0 or 1, where the
+    # `round()` below must not be to 0 digits (that is not the same value)
+    chr      <- format(value, scientific = FALSE, trim = TRUE)
+    n_digits <- ifelse(grepl(".", chr, fixed = TRUE),
+                       nchar(sub("^.*\\.", "", chr)), 0L)
+    if ( n_digits == 0L ) {
+      is_value <- abs(roc_data[[metric]] - value) < sqrt(.Machine$double.eps)
+    } else {
+      is_value <- round(roc_data[[metric]], n_digits) == value
+    }
+    if ( any(is_value, na.rm = TRUE) ) {
+      ret <- roc_data[which(is_value), ]
     } else {
       # re-order so that the filter code works in all situations
       rd  <- roc_data[order(roc_data[[metric]]), ]

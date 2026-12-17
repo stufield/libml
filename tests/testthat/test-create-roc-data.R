@@ -210,3 +210,38 @@ test_that("`do.ci` uses the counts of the right class for numeric labels", {
   # a `pos_class` of 0 failed with "attempt to select less than one element"
   expect_no_error(create_roc_data(t01, p_keep, 0L, do.ci = TRUE, cutoffs = 0.5))
 })
+
+# Filter by value ----
+test_that("`filter_roc_data()` finds a whole number as an exact value", {
+  # `value = 0` was rounded to 0 digits, so it matched *every* row
+  #   with a sensitivity below 0.5
+  f0 <- filter_roc_data(x, "sensitivity", "value", 0)
+  f1 <- filter_roc_data(x, "specificity", "value", 1)
+  expect_true(all(f0$sensitivity == 0))
+  expect_true(all(f1$specificity == 1))
+  expect_lt(nrow(f0), sum(x$sensitivity < 0.5))
+  # a value with decimals is matched at its own precision, as before
+  f <- filter_roc_data(x, "sensitivity", "value", 0.9)
+  expect_gt(nrow(f), 0L)
+  expect_true(all(round(f$sensitivity, 1) == 0.9))
+})
+
+test_that("`filter_roc_data()` interpolates between 2 rows if no row matches", {
+  f <- filter_roc_data(x, "cutoff", "value", 0.33333)
+  expect_equal(nrow(f), 2L)
+  expect_lte(min(f$cutoff), 0.33333)
+  expect_gte(max(f$cutoff), 0.33333)
+})
+
+test_that("`filter_roc_data()` checks the `value`", {
+  expect_error(filter_roc_data(x, "sensitivity", "value"),
+               "Please enter a non-null filtering `value`", fixed = TRUE)
+  expect_error(filter_roc_data(x, "sensitivity", "value", "a"),
+               "Please enter a non-null filtering `value`", fixed = TRUE)
+  expect_error(filter_roc_data(x, "sensitivity", "value", 2),
+               "Please enter a valid value for your filtering metric")
+  expect_error(filter_roc_data(data.frame(x)), "roc_data")
+  # 'min' and 'max' ignore missing values
+  f <- filter_roc_data(x, "mcc", "min")
+  expect_false(anyNA(f$mcc))
+})
