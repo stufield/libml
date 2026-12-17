@@ -45,7 +45,7 @@ calc_brier.default <- function(x, p) {
 #' @export
 calc_brier.numeric <- function(x, p) {
   stopifnot(
-    "`x` must contain have only 2 values, 0 and 1." = length(c(table(x))) == 2L,
+    "`x` must contain only 2 values, 0 and 1." = length(c(table(x))) == 2L,
     "`x` must contain *only* 0 and 1." = all(x %in% 0:1),
     "`x` and `p` must be the same length." = length(x) == length(p)
   )

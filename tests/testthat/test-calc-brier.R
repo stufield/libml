@@ -42,11 +42,28 @@ test_that("error conditions trigger apprpriately with correct messages", {
   )
   expect_error(
     calc_brier(c(0, 0.4, 1), c(0.4, 0.1, 0.2)), # 3 levels in `x`
-    "`x` must contain have only 2 values, 0 and 1"
+    "`x` must contain only 2 values, 0 and 1"
   )
   expect_error(
     calc_brier(c(2, 1), c(0.2, 0.4)),   # 2 values; but not 0 and 1
     "`x` must contain *only* 0 and 1",
     fixed = TRUE
   )
+})
+
+test_that("the logical method dispatches and gives correct value", {
+  x <- withr::with_seed(123, sample(0:1, n, replace = TRUE))
+  expect_equal(calc_brier(x == 1, p), true)
+})
+
+test_that("`calc_brier()` checks `x` and `p`", {
+  expect_error(calc_brier(c(0, 0, 0), c(0.1, 0.2, 0.3)),
+               "`x` must contain only 2 values, 0 and 1.", fixed = TRUE)
+  expect_error(calc_brier(c(0, 2, 0), c(0.1, 0.2, 0.3)),
+               "`x` must contain *only* 0 and 1.", fixed = TRUE)
+  expect_error(calc_brier(c(0, 1), c(0.1, 0.2, 0.3)),
+               "`x` and `p` must be the same length.", fixed = TRUE)
+  # a perfect and the worst prediction
+  expect_equal(calc_brier(c(0, 1), c(0, 1)), 0)
+  expect_equal(calc_brier(c(0, 1), c(1, 0)), 1)
 })

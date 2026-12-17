@@ -34,3 +34,15 @@ test_that("`pull_stat()` pulls the correct values from `summary_confusion_matrix
   expect_equal(pull_stat(c_mat, "G_mean"), 0.246182981958665)
   expect_equal(pull_stat(c_mat, "Wt_Acc"), 0.26010101010101)
 })
+
+test_that("`pull_stat()` checks `x`, and that 1 value matches", {
+  expect_error(pull_stat(1:3, "AUC"), "inherits")
+  cm <- summary(calc_confusion(c("a", "b", "a", "b", "a", "b"),
+                               c(0.1, 0.9, 0.3, 0.8, 0.6, 0.4), "b"))
+  expect_equal(pull_stat(cm, "Error"), 1 - pull_stat(cm, "Accuracy"))
+  expect_equal(pull_stat(cm, "Recall"), pull_stat(cm, "Sensitivity"))
+  # more than 1 row of the metrics matches: not a single value
+  cm$metrics <- rbind(cm$metrics, cm$metrics[cm$metrics$metric == "AUC", ])
+  expect_error(pull_stat(cm, "AUC"), "More than one value matches metric.",
+               fixed = TRUE)
+})
