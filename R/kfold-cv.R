@@ -56,11 +56,12 @@ kfold_cv <- function(data, k, kknn_args = list(k_neighbors = 9L),
   mtype <- match.arg(model_type)
   n     <- nrow(data)
 
-  if ( k >= 1L && k <= n ) {
+  # k = 1 has no training set, as all the data are in the 1 fold
+  if ( is.numeric(k) && length(k) == 1L && !is.na(k) && k >= 2L && k <= n ) {
     cv_splits <- create_kfold(data, k = k, ...)
   } else {
     stop(
-      "Value `k =` must be in (1L, ", n, "). Currently k = ", value(k), ".",
+      "Value `k =` must be in [2, ", n, "]. Currently k = ", value(k), ".",
       call. = FALSE
     )
   }
