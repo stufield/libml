@@ -184,3 +184,29 @@ test_that("errors are triggered properly", {
     "Please enter a valid value for your filtering metric:"
   )
 })
+
+# Numeric labels ----
+test_that("`do.ci` uses the counts of the right class for numeric labels", {
+  # `counts[[1]]` is the *first* count, not the count of class "1"
+  #   so the CI of sensitivity used the number of controls
+  keep    <- 1:15    # unbalanced classes: 6 vs 9
+  t_chr   <- true[keep]
+  p_keep  <- pred[keep]
+  t01     <- as.integer(t_chr == "disease")
+  n_pos   <- sum(t01)
+  n_neg   <- sum(1 - t01)
+  expect_false(n_pos == n_neg)
+  cols <- c("sens_lowerCI", "sens_upperCI", "spec_lowerCI", "spec_upperCI")
+  r1 <- create_roc_data(t01, p_keep, 1L, do.ci = TRUE, cutoffs = 0.5)
+  rc <- create_roc_data(t_chr, p_keep, "disease", do.ci = TRUE, cutoffs = 0.5)
+  expect_equal(r1[, c("sensitivity", "specificity", cols)],
+               rc[, c("sensitivity", "specificity", cols)])
+  sens_ci <- calc_ci_binom(r1$sensitivity, n_pos)
+  spec_ci <- calc_ci_binom(r1$specificity, n_neg)
+  expect_equal(c(r1$sens_lowerCI, r1$sens_upperCI),
+               c(sens_ci$lower, sens_ci$upper))
+  expect_equal(c(r1$spec_lowerCI, r1$spec_upperCI),
+               c(spec_ci$lower, spec_ci$upper))
+  # a `pos_class` of 0 failed with "attempt to select less than one element"
+  expect_no_error(create_roc_data(t01, p_keep, 0L, do.ci = TRUE, cutoffs = 0.5))
+})
