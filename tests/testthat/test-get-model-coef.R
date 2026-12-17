@@ -120,3 +120,29 @@ test_that("`get_model_coef()` throws errors when incorrect arguments are passed"
     fixed = TRUE
   )
 })
+
+# cv.glmnet model ----
+test_that("`get_model_coef()` for `cv.glmnet` uses the lambda of min CV error", {
+  x <- data.matrix(tr_iris[, -5L])
+  cv <- withr::with_seed(1, glmnet::cv.glmnet(x, tr_iris$Species,
+                                               family = "binomial", nfolds = 5L))
+  cf <- get_model_coef(cv)
+  expect_named(cf, c("(Intercept)", colnames(x)))
+  idx <- which.min(abs(cv$lambda - cv$lambda.min))
+  expect_equal(cf[["(Intercept)"]], cv$glmnet.fit$a0[[idx]])
+  # a given lambda is matched to the closest one in the path
+  cf2 <- get_model_coef(cv, lambda = cv$lambda[3L])
+  expect_equal(unname(cf2[-1L]), unname(cv$glmnet.fit$beta[, 3L]))
+  # the default for `glmnet` is the first lambda in the path
+  g <- cv$glmnet.fit
+  expect_equal(unname(get_model_coef(g)[-1L]), unname(g$beta[, 1L]))
+})
+
+test_that("`get_model_coef()` for `lm` and `svm` (linear kernel only)", {
+  expect_equal(get_model_coef(stats::lm(Sepal.Length ~ Sepal.Width, tr_iris)),
+               coef(stats::lm(Sepal.Length ~ Sepal.Width, tr_iris)))
+  lin <- e1071::svm(Species ~ ., data = tr_iris, kernel = "linear")
+  rbf <- e1071::svm(Species ~ ., data = tr_iris, kernel = "radial")
+  expect_true(is.numeric(get_model_coef(lin)))
+  expect_null(get_model_coef(rbf))
+})
