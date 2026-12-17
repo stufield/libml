@@ -66,8 +66,8 @@ get_spec_cutoff <- function(truth, predicted, spec, pos_class) {
   tol <- .Machine$double.eps^0.5 # fix underflow
 
   # walk down the predictions from the highest: the specificity is lost
-  # (1 - fp / n_neg) as each negative class is included as a "positive"
-  # this *requires* the order, so do not assume the input is sorted
+  #   (1 - fp / n_neg) as each negative class is included as a "positive"
+  #   this *requires* the order, so do not assume the input is sorted
   ord      <- order(predicted, decreasing = TRUE)
   pred_ord <- predicted[ord]
   spec_i   <- 1 - cumsum(truth[ord] != pos_class) / n_neg

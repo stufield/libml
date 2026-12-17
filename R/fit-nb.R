@@ -74,8 +74,8 @@ fit_nb.default <- function(x, y, mad = FALSE, laplace = 0,
     )
   } else {
     # an unused level has no row in the tables (`tapply()` drops it), but
-    # was in `$levels`: the classes of the likelihood matrix in `predict()`
-    # were then misaligned, and gave the wrong class silently
+    #   was in `$levels`: the classes of the likelihood matrix in `predict()`
+    #   were then misaligned, and gave the wrong class silently
     y <- droplevels(y)
   }
   if ( is.null(dim(x)) ) {

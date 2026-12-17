@@ -60,8 +60,8 @@ plot_boot_roc <- function(truth, predicted, pos_class, shade_color = "black",
   qq <- quantile(aucs, probs = c(0.025, 0.975), names = FALSE)
   sorted <- sort(aucs)
   # first above the upper, last below the lower; if there is none (many
-  # tied AUCs) the largest and smallest. A 0 index (as `detect_index()` gave)
-  # was dropped silently, leaving 1 of the 2 curves
+  #   tied AUCs) the largest and smallest. A 0 index (as `detect_index()` gave)
+  #   was dropped silently, leaving 1 of the 2 curves
   hi <- which(sorted > qq[2L])[1L]
   lo <- rev(which(sorted < qq[1L]))[1L]
   hi <- if ( is.na(hi) ) length(sorted) else hi

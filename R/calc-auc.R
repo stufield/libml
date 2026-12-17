@@ -88,8 +88,8 @@ calc_emp_auc <- function(truth, predicted, pos_class, ci95 = FALSE) {
     n_neg   <- length(neg_vec)
     n_pos   <- length(pos_vec)
     # DeLong placement values: a tie counts for 1/2. Without the 1/2 a tie
-    # counted 0 for a positive and 1 for a negative, which biases the SE
-    # when predictions are tied, e.g. discrete scores or votes
+    #   counted 0 for a positive and 1 for a negative, which biases the SE
+    #   when predictions are tied, e.g. discrete scores or votes
     s_pos   <- vapply(pos_vec, function(.x) {
       mean((neg_vec < .x) + 0.5 * (neg_vec == .x))
     }, double(1L))

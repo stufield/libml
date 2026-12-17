@@ -49,9 +49,9 @@ select_features <- function(model, .data) {
 
   if ( any(!ft %in% names(.data)) ) {
     # A model term can wrap a column, e.g. `log10(feat)`: match each term
-    # that is not a column to the columns whose name is in the term.
-    # A term with no column is an error. The previous version kept only
-    # the columns that matched, so a missing feature was dropped silently.
+    #   that is not a column to the columns whose name is in the term.
+    #   A term with no column is an error. The previous version kept only
+    #   the columns that matched, so a missing feature was dropped silently.
     hits <- lapply(ft, function(.f) {
       if ( .f %in% names(.data) ) {
         .f
