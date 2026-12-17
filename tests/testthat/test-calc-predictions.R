@@ -192,3 +192,57 @@ test_that("the `KKNN` method returns correct predictions", {
   )
   expect_equal(pred1, foo)
 })
+
+# Multi-class ----
+# 3 classes: the `cutoff` is ignored; the class with the max probability
+iris3 <- iris
+test3 <- iris3[c(1, 60, 130), ]
+
+test_that("multi-class models predict the class with the max probability", {
+  # naive Bayes
+  nb3 <- fit_nb(Species ~ ., data = iris3)
+  p_nb <- calc_predictions(nb3, test3)
+  expect_equal(names(p_nb), paste0(c("pred_class", rep("prob_", 3L)),
+                                   c("", levels(iris3$Species))))
+  expect_equal(p_nb$pred_class, c("setosa", "versicolor", "virginica"))
+  expect_equal(rowSums(p_nb[, -1L]), rep(1, 3L))
+  expect_equal(calc_predictions(nb3, test3, cutoff = 0.99), p_nb)  # ignored
+
+  # random forest
+  rf3 <- withr::with_seed(1, randomForest::randomForest(Species ~ ., data = iris3))
+  p_rf <- calc_predictions(rf3, test3)
+  expect_equal(p_rf$pred_class, c("setosa", "versicolor", "virginica"))
+  expect_equal(unname(rowSums(p_rf[, -1L])), rep(1, 3L))
+  # out-of-bag votes with no `newdata`
+  oob <- calc_predictions(rf3)
+  expect_equal(nrow(oob), nrow(iris3))
+
+  # SVM
+  sm3 <- withr::with_seed(1, e1071::svm(Species ~ ., data = iris3,
+                                        probability = TRUE))
+  p_sm <- calc_predictions(sm3, test3)
+  expect_equal(p_sm$pred_class, c("setosa", "versicolor", "virginica"))
+  expect_equal(unname(rowSums(p_sm[, -1L])), rep(1, 3L))
+
+  # KKNN
+  kk <- fit_kknn(Species ~ ., train = iris3[-c(1, 60, 130), ], test = test3)
+  p_kk <- calc_predictions(kk)
+  expect_equal(p_kk$pred_class, c("setosa", "versicolor", "virginica"))
+  expect_equal(unname(rowSums(p_kk[, -1L])), rep(1, 3L))
+})
+
+test_that("the logistic regression method is binary only", {
+  lr <- fit_logistic(tr_iris)
+  lr$classes <- c(lr$classes, "other")
+  expect_error(calc_predictions(lr, tr_iris[1:3, ]),
+               "Binary classification only supported at the moment")
+})
+
+test_that("`calc_predictions()` errors for a missing feature, naming the model", {
+  lr <- fit_logistic(tr_iris)
+  expect_error(calc_predictions(lr, tr_iris[1:3, -1L]),
+               "There are missing model features in data set.")
+  nb <- fit_nb(Species ~ ., data = tr_iris)
+  expect_error(calc_predictions(nb, tr_iris[1:3, -1L]),
+               "There are missing model features in data set.")
+})

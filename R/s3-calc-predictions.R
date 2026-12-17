@@ -95,11 +95,13 @@ calc_predictions.libml_nb <- function(model, newdata, cutoff = 0.5, ...) {
   test <- select_features(model, newdata)
   p    <- predict(model, newdata = test, type = "raw") |>
     as_tibble()   # catch for matrix from naiveBayes method
-  pos  <- get_pos_class(model)
   if ( length(model$levels) > 2L ) {
     # if multi-class; ignore cutoff and use max.prob
     classes <- names(p)[apply(p, 1, which.max)]
   } else {
+    # `get_pos_class()` is binary only: it errored for >2 classes, before
+    #   the multi-class branch could be used
+    pos     <- get_pos_class(model)
     classes <- ifelse(p[[pos]] >= cutoff, pos, setdiff(names(p), pos))
   }
   bind_cols(cl = classes, p) |>
@@ -118,7 +120,6 @@ calc_predictions.naiveBayes <- calc_predictions.libml_nb
 #'
 #' @export
 calc_predictions.randomForest <- function(model, newdata = NULL, cutoff = 0.5, ...) {
-  pos <- get_pos_class(model)
   if ( is.null(newdata) ) {
     p <- data.frame(model$votes, row.names = NULL)
   } else {
@@ -130,6 +131,7 @@ calc_predictions.randomForest <- function(model, newdata = NULL, cutoff = 0.5, .
     # if multi-class; ignore cutoff and use max.prob
     classes <- names(p)[apply(p, 1, which.max)]
   } else {
+    pos     <- get_pos_class(model)   # binary only; after the multi-class case
     classes <- ifelse(p[[pos]] >= cutoff, pos, setdiff(names(p), pos))
   }
   bind_cols(cl = classes, p) |>
