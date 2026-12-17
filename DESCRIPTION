@@ -26,7 +26,6 @@ Imports:
     ggplot2,
     gbm,
     kknn,
-    purrr,
     randomForest,
     rlang,
     tibble,
@@ -40,6 +39,7 @@ Suggests:
     lobstr,
     lintr,
     MASS,
+    purrr,
     rmarkdown,
     spelling,
     testthat

@@ -63,7 +63,6 @@
 #' # method = 'spearman' can be passed via '...'
 #' calc_univariate(mtcars, "mpg", "cor", method = "spear")
 #' @importFrom dplyr mutate arrange select row_number
-#' @importFrom purrr map
 #' @importFrom tibble tibble
 #' @importFrom stats lm p.adjust t.test kruskal.test
 #' @importFrom tidyr unnest
@@ -74,7 +73,9 @@ calc_univariate <- function(data, var,
                             ...) {
   stopifnot(
     "`data` must be a `data.frame` object." = is.data.frame(data),
-    " `var` must be a character string."    = is.character(var)
+    " `var` must be a character string."    = is.character(var),
+    "`var` must be a single column of `data`." =
+      length(var) == 1L && var %in% names(data)
   )
   test <- match.arg(test)
   .fun <- switch(test,
@@ -101,10 +102,14 @@ calc_univariate <- function(data, var,
     tbl <- tibble(feature = setdiff(idx, var))
   }
 
+  if ( nrow(tbl) == 0L ) {
+    stop("There are no numeric features in `data` to test.", call. = FALSE)
+  }
+
   ret <- tbl |>
-    mutate(formula = map(feature, ~ create_form(.x, var)), # create formula
-           test    = map(formula, function(.x) .fun(.x, data = data, ...)), # fit
-           stats   = map(test, .format_test)  # pull out statistic
+    mutate(formula = lapply(feature, function(.x) create_form(.x, var)),
+           test    = lapply(formula, function(.x) .fun(.x, data = data, ...)),
+           stats   = lapply(test, .format_test)  # pull out statistic
     ) |>
     unnest(cols = stats) |>
     arrange(p_value)
