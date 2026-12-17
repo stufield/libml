@@ -20,8 +20,11 @@
 #'   Must be a column name of `data`.
 #' @param classes Either `NULL`, where no factor conversion will be
 #'   performed (default), or a string `character(2)` indicating *first*
-#'   and *second* class labels respectively. See the Details section
-#'   for more information about factor levels.
+#'   and *second* class labels respectively. If these are the same 2
+#'   labels as in the data, only the order of the levels changes. If both
+#'   are new labels, the groups are renamed by position (alphabetical order
+#'   of the original labels). Labels that only partly match are an error.
+#'   See the Details section for more information about factor levels.
 #'
 #' @return A `tibble` with an additional `tr_data` class.
 #'   This object contains the subset training data with a
@@ -74,8 +77,27 @@ create_train <- function(data, ..., group_var, classes = NULL) {
   if ( !is.null(classes) ) {
     stopifnot("`classes` param must be `character(2)`." =
                 length(classes) == 2L && is.character(classes))
-    levs  <- c(classes[1L], classes[2L])
-    levels(tdata[[var]]) <- levs
+    if ( length(levs) != 2L ) {
+      stop(
+        "The `group_var` must have exactly 2 groups when `classes =` is ",
+        "passed. Found: ", value(levs), call. = FALSE
+      )
+    }
+    if ( setequal(classes, levs) ) {
+      # same labels: only the *order* of the levels changes
+      # `levels<-` would *rename* by position, i.e. mislabel the samples
+      tdata[[var]] <- factor(tdata[[var]], levels = classes)
+    } else if ( any(classes %in% levs) ) {
+      stop(
+        "The `classes =` argument only partly matches the groups in ",
+        value(var), ": ", value(levs), ".\n",
+        "Pass the same 2 labels (to re-order), or 2 new labels (to rename).",
+        call. = FALSE
+      )
+    } else {
+      levels(tdata[[var]]) <- classes   # new labels, renamed by position
+    }
+    levs <- classes
   }
 
   tdata    <- tibble::as_tibble(tdata)
