@@ -16,10 +16,10 @@ test_that("`get_max_cutoff()` generates correct scalar", {
   expect_type(cut, "double")
   expect_length(cut, 1L)
   # The max perpendicular distance is at a specificity of 3 / 9
-  # (3 of the 9 negatives are < cutoff). The cutoff is the *lowest*
-  # prediction that keeps it, so includes 3 of 11 positives.
-  # The result was wrong (0.2067727) as the calculation walked down the
-  # predictions in the *input* order, which is not sorted
+  #   (3 of the 9 negatives are < cutoff). The cutoff is the *lowest*
+  #   prediction that keeps it, so includes 3 of 11 positives.
+  #   The result was wrong (0.2067727) as the calculation walked down the
+  #   predictions in the *input* order, which is not sorted
   expect_equal(cut, 0.659355078125373)
   expect_equal(mean(pred[true != "disease"] < cut), 3 / 9)
   expect_equal(mean(pred[true == "disease"] >= cut), 3 / 11)
