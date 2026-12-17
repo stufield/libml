@@ -1,9 +1,10 @@
-# libml (development version)
+# libml 0.1.0
 
 ## Breaking changes
 
-No function is removed or renamed, and no signature changes. These calls used
-to run (or gave a wrong result) and now give an error or a different result:
+No function is removed or renamed, and no signature changes.
+These calls used to run (or gave a wrong result) and now
+give an error or a different result:
 
 | Call                                                                                                             | Before                                                                                               | Now                                                                                                         |
 |------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
