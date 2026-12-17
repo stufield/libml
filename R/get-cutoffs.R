@@ -49,20 +49,40 @@ get_max_cutoff <- function(truth, predicted, pos_class) {
 #' get_spec_cutoff(true, pred, 0.4, "disease")
 #' @export
 get_spec_cutoff <- function(truth, predicted, spec, pos_class) {
-  n_neg <- sum(truth != pos_class)
-  tol   <- .Machine$double.eps^0.5 # fix underflow
-  fp    <- 0
-
-  for ( i in seq_along(truth) ) {
-    if ( truth[i] != pos_class ) {
-      fp <- fp + 1
-    }
-    if ( (1 - fp / n_neg) - spec < -tol ) {
-      return(predicted[i - 1L])
-    }
-  }
-  stop(
-    "Unable to determine cutoff. Please check predicted values.",
-    call. = FALSE
+  stopifnot(
+    "`truth` and `predicted` must be of equal length." =
+      length(truth) == length(predicted),
+    "`truth` and `predicted` cannot have missing values." =
+      !anyNA(truth) && !anyNA(predicted),
+    "`pos_class` must be in `truth`." = pos_class %in% truth,
+    "`spec` must be a single number in [0, 1]." =
+      is.numeric(spec) && length(spec) == 1L && !is.na(spec) &&
+        spec >= 0 && spec <= 1
   )
+  n_neg <- sum(truth != pos_class)
+  if ( n_neg == 0L ) {
+    stop("There are no negative classes in `truth`.", call. = FALSE)
+  }
+  tol <- .Machine$double.eps^0.5 # fix underflow
+
+  # walk down the predictions from the highest: the specificity is lost
+  # (1 - fp / n_neg) as each negative class is included as a "positive"
+  # this *requires* the order, so do not assume the input is sorted
+  ord      <- order(predicted, decreasing = TRUE)
+  pred_ord <- predicted[ord]
+  spec_i   <- 1 - cumsum(truth[ord] != pos_class) / n_neg
+  below    <- which(spec_i - spec < -tol)
+
+  if ( length(below) == 0L ) {
+    # specificity is never lost; the lowest prediction is the cutoff
+    return(pred_ord[length(pred_ord)])
+  }
+  if ( below[1L] == 1L ) {
+    stop(
+      "No cutoff has a specificity of ", value(spec), ": the highest ",
+      "prediction is a negative class. Please check predicted values.",
+      call. = FALSE
+    )
+  }
+  pred_ord[below[1L] - 1L]
 }
