@@ -133,13 +133,4 @@ calc_confusion(test_df$Species, pred$prob_virginica, pos_class = pos) |>
 
 # plot ROC
 plot_emp_roc(test_df$Species, pred$prob_virginica, pos)
-#> Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
-#> ℹ Please use `linewidth` instead.
-#> ℹ The deprecated feature was likely used in the libml package.
-#>   Please report the issue to the authors.
-#> Warning: The `size` argument of `element_line()` is deprecated as of ggplot2
-#> 3.4.0.
-#> ℹ Please use the `linewidth` argument instead.
-#> ℹ The deprecated feature was likely used in the libml package.
-#>   Please report the issue to the authors.
 ```

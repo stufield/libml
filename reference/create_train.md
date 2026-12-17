@@ -15,7 +15,7 @@ create_train(data, ..., group_var, classes = NULL)
 is.tr_data(data)
 
 # S3 method for class 'tr_data'
-plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
+plot(x, ft, density = FALSE, log = FALSE, ...)
 ```
 
 ## Arguments
@@ -29,9 +29,8 @@ plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
   Arguments passed to
   [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
   used to subset *rows*. If passing to the S3 plot method for `tr_data`
-  class objects, additional arguments are passed to
-  [`SomaPlotr::plotCDFbyGroup()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
-  via the `...`.
+  class objects, additional arguments are passed to S3 plotting
+  routines.
 
 - group_var:
 
@@ -42,8 +41,11 @@ plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
 
   Either `NULL`, where no factor conversion will be performed (default),
   or a string `character(2)` indicating *first* and *second* class
-  labels respectively. See the Details section for more information
-  about factor levels.
+  labels respectively. If these are the same 2 labels as in the data,
+  only the order of the levels changes. If both are new labels, the
+  groups are renamed by position (alphabetical order of the original
+  labels). Labels that only partly match are an error. See the Details
+  section for more information about factor levels.
 
 - x:
 
@@ -51,21 +53,16 @@ plot(x, ft, main = ft, do_pdfs = FALSE, do_log = TRUE, ...)
 
 - ft:
 
-  `character(1)`. The name of a column in `data` containing values to
-  generate CDFs or PDFs.
+  The naked string name of a column in `x` containing values to generate
+  either CDFs or PDFs.
 
-- main:
-
-  `character(1)`. Title for the plot. See
-  [`ggplot2::ggtitle()`](https://ggplot2.tidyverse.org/reference/labs.html).
-
-- do_pdfs:
+- density:
 
   `logical(1)`. Should smoothed densities PDF be plotted?
 
-- do_log:
+- log:
 
-  `logical(1)`. Should values be log10-transformed?
+  `logical(1)`. Should values of `ft` be log10-transformed?
 
 ## Value
 
@@ -91,8 +88,6 @@ class1\\, i.e. the positive class is 2!
 ## See also
 
 [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
-
-[`SomaPlotr::plotCDFbyGroup()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
 
 ## Author
 
@@ -151,35 +146,29 @@ tr2
 #> • n               2
 #> ───────────────────────────────────────────────────────────────────────
 #> # A tibble: 100 × 5
-#>    Sepal.Length Sepal.Width Petal.Length Petal.Width Species   
-#>  *        <dbl>       <dbl>        <dbl>       <dbl> <fct>     
-#>  1          5.1         3.5          1.4         0.2 versicolor
-#>  2          4.9         3            1.4         0.2 versicolor
-#>  3          4.7         3.2          1.3         0.2 versicolor
-#>  4          4.6         3.1          1.5         0.2 versicolor
-#>  5          5           3.6          1.4         0.2 versicolor
-#>  6          5.4         3.9          1.7         0.4 versicolor
-#>  7          4.6         3.4          1.4         0.3 versicolor
-#>  8          5           3.4          1.5         0.2 versicolor
-#>  9          4.4         2.9          1.4         0.2 versicolor
-#> 10          4.9         3.1          1.5         0.1 versicolor
+#>    Sepal.Length Sepal.Width Petal.Length Petal.Width Species
+#>  *        <dbl>       <dbl>        <dbl>       <dbl> <fct>  
+#>  1          5.1         3.5          1.4         0.2 setosa 
+#>  2          4.9         3            1.4         0.2 setosa 
+#>  3          4.7         3.2          1.3         0.2 setosa 
+#>  4          4.6         3.1          1.5         0.2 setosa 
+#>  5          5           3.6          1.4         0.2 setosa 
+#>  6          5.4         3.9          1.7         0.4 setosa 
+#>  7          4.6         3.4          1.4         0.3 setosa 
+#>  8          5           3.4          1.5         0.2 setosa 
+#>  9          4.4         2.9          1.4         0.2 setosa 
+#> 10          4.9         3.1          1.5         0.1 setosa 
 #> # ℹ 90 more rows
 # S3 plot method
-ft <- "Sepal.Length"  # random feature
-plot(tr, ft)
-#> Registered S3 method overwritten by 'SomaPlotr':
-#>   method   from      
-#>   plot.Map SomaDataIO
+# "Sepal.Length"  # random feature
+plot(tr, Sepal.Length)
 
 
-plot(tr, ft, cols = c("blue", "red"))
+plot(tr, Sepal.Length, log = TRUE)   # log10-transform
 
 
-plot(tr, ft, cols = c("black", "black"))   # b/w
+plot(tr, Sepal.Length, density = TRUE)
 
 
-plot(tr, ft, do_pdfs = TRUE)
-
-
-plot(tr, ft, do_pdfs = TRUE, cols = c("blue", "red"))
+plot(tr, Sepal.Length, density = TRUE, fill = TRUE)
 ```

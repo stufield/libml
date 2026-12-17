@@ -37,8 +37,8 @@ plot(
   x,
   data,
   features,
-  plot_type = c("pdf", "cdf", "log_odds"),
   x_lab = "value",
+  plot_type = c("pdf", "cdf", "log_odds"),
   id,
   ...
 )
@@ -48,8 +48,8 @@ plot(
   x,
   data,
   features,
-  plot_type = c("pdf", "cdf", "log_odds"),
   x_lab = "value",
+  plot_type = c("pdf", "cdf", "log_odds"),
   id,
   ...
 )
@@ -68,15 +68,12 @@ plot(
 
   Additional arguments passed to the default `fit_nb()` default method.
   Currently not used in the `predict` or `print` S3 methods, but is used
-  in the S3 plot method, arguments passed to
-  [`SomaPlotr::plotCDFlist()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
-  or
-  [`SomaPlotr::plotPDFlist()`](https://somalogic.github.io/SomaPlotr/reference/plotPDF.html).
+  in the S3 plot methods.
 
 - y:
 
   `factor(n)`. If not passing a formula, a factor with true class names
-  for each sample (row) in `x`.
+  for each sample (row) in `x`. Unused factor levels are dropped.
 
 - mad:
 
@@ -133,15 +130,15 @@ plot(
   An optional feature specifying which subset of model features to plot.
   If missing, all features are plotted.
 
-- plot_type:
-
-  `character(1)`. A string determining the plot type, currently either a
-  probability density function (PDF, default), CDF, or log-odds plots.
-  Matched via [`match.arg()`](https://rdrr.io/r/base/match.arg.html).
-
 - x_lab:
 
   `character(1)`. Optional label for the x-axis.
+
+- plot_type:
+
+  `character(1)`. A string determining the plot type, currently either a
+  probability density function (PDF), CDF, or log-odds plots. Will be
+  matched via [`match.arg()`](https://rdrr.io/r/base/match.arg.html).
 
 - id:
 
@@ -193,9 +190,7 @@ See David Meyer \<email: David.Meyer@R-project.org\>.
 
 [`helpr::fit_gauss()`](https://stufield.github.io/helpr/reference/fit_gauss.html)
 
-[`plot_log_odds()`](https://stufield.github.io/libml/reference/plot_log_odds.md),
-[`SomaPlotr::plotPDFlist()`](https://somalogic.github.io/SomaPlotr/reference/plotPDF.html),
-[`SomaPlotr::plotCDFlist()`](https://somalogic.github.io/SomaPlotr/reference/plotCDF.html)
+[`plot_log_odds()`](https://stufield.github.io/libml/reference/plot_log_odds.md)
 
 The `fit*()` family:
 [`fit_gbm()`](https://stufield.github.io/libml/reference/fit_gbm.md),
@@ -255,8 +250,6 @@ table(predict(m2, iris, type = "class"), iris$Species) # approx same (Gaussian d
 
 # Plotting
 plot(m2, tr_iris)
-#> Warning: Non-positive values detected ...
-#> If RFU data, possibly multi-logging?
 #> [[1]]
 
 #> 
@@ -269,9 +262,8 @@ plot(m2, tr_iris)
 #> [[4]]
 
 #> 
-plot(m2, tr_iris, id = 20)      # sample 20 is definitely "virginica"
-#> Warning: Non-positive values detected ...
-#> If RFU data, possibly multi-logging?
+
+plot(m2, tr_iris, fill = TRUE)
 #> [[1]]
 
 #> 
@@ -284,9 +276,22 @@ plot(m2, tr_iris, id = 20)      # sample 20 is definitely "virginica"
 #> [[4]]
 
 #> 
+
+plot(m2, tr_iris, id = 20)  # sample 20 definitely "virginica"
+#> [[1]]
+
+#> 
+#> [[2]]
+
+#> 
+#> [[3]]
+
+#> 
+#> [[4]]
+
+#> 
+
 plot(m1, tr_iris, plot_type = "cdf")  # plot type CDF
-#> Warning: Non-positive values detected ...
-#> If RFU data, possibly multi-logging?
 #> [[1]]
 
 #> 
@@ -299,23 +304,14 @@ plot(m1, tr_iris, plot_type = "cdf")  # plot type CDF
 #> [[4]]
 
 #> 
+
 plot(m2, tr_iris, features = "Sepal.Length", id = 70)  # 1 feature
 #> [[1]]
 
 #> 
-plot(m1, tr_iris, plot_type = "cdf", lty = "longdash") # pass-through of lty
-#> Warning: Non-positive values detected ...
-#> If RFU data, possibly multi-logging?
-#> [[1]]
 
-#> 
-#> [[2]]
+# plot log-odds
+plot(m1, tr_iris, plot_type = "log")  # standard NB
 
-#> 
-#> [[3]]
-
-#> 
-#> [[4]]
-
-#> 
+plot(m2, tr_iris, plot_type = "log")  # compare space at boundary
 ```

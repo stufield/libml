@@ -104,12 +104,8 @@ geom_rocfit(
 
 - size:
 
-  `numeric(1)`. Size of points. Similar to `cex` of
+  `numeric(1)`. Size of points if `shape != NULL`. Similar to `cex` of
   [`graphics::points()`](https://rdrr.io/r/graphics/points.html).
-  Modifying `size` will not affect the plot if `shape` is set to `NULL`
-  (the default). See \[geom_point())\].
-
-  \[geom_point())\]: R:geom_point())
 
 - lwd:
 

@@ -27,7 +27,7 @@ fit_gbm(formula, data, ...)
 - ...:
 
   Arguments passed to
-  [`gbm::gbm()`](https://rdrr.io/pkg/gbm/man/gbm.html).
+  [`gbm::gbm()`](https://gbm-developers.github.io/gbm/reference/gbm.html).
 
 - y:
 
@@ -46,7 +46,7 @@ fit_gbm(formula, data, ...)
 ## Value
 
 A `gbm` class object, as returned by
-[`gbm::gbm()`](https://rdrr.io/pkg/gbm/man/gbm.html).
+[`gbm::gbm()`](https://gbm-developers.github.io/gbm/reference/gbm.html).
 
 ## Methods (by class)
 
@@ -56,7 +56,7 @@ A `gbm` class object, as returned by
 
 ## See also
 
-[`gbm::gbm()`](https://rdrr.io/pkg/gbm/man/gbm.html),
+[`gbm::gbm()`](https://gbm-developers.github.io/gbm/reference/gbm.html),
 [`create_train()`](https://stufield.github.io/libml/reference/create_train.md)
 
 The `fit*()` family:
