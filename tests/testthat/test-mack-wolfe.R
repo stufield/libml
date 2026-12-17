@@ -118,3 +118,49 @@ test_that("`mack_wolfe()` formula interface produced identical output", {
   b  <- mack_wolfe(v ~ g, data = df, peak = "B")
   expect_identical(a, b)
 })
+
+# Checks ----
+test_that("`mack_wolfe()` checks `group`, and the `peak`", {
+  expect_error(mack_wolfe(v, as.character(g), peak = "B"),
+               "The `group =` argument must be a factor type")
+  expect_error(mack_wolfe(v, g[-1L], peak = "B"),
+               "must be the same length as `x`")
+  expect_error(mack_wolfe(v, g, peak = "Z"),
+               "Improper `peak =` value. 'Z' is not in grouping vector!",
+               fixed = TRUE)
+})
+
+test_that("`rm_outliers = TRUE` removes outliers, with a warning", {
+  v_out <- v
+  v_out[1L] <- 1e6    # an extreme outlier in group A
+  expect_warning(
+    mw <- mack_wolfe(v_out, g, peak = "B", rm_outliers = TRUE),
+    "Outliers removed during analysis"
+  )
+  expect_lt(mw$n, length(v_out))
+  # no outliers, no warning
+  expect_no_warning(mack_wolfe(v, g, peak = "B", rm_outliers = TRUE))
+})
+
+test_that("the formula method evaluates the sides in `data`", {
+  df <- data.frame(val = v, grp = g)
+  expect_equal(mack_wolfe(val ~ grp, data = df, peak = "B"),
+               mack_wolfe(v, g, peak = "B"))
+})
+
+test_that("a peak at the start (not the end) reverses the ordering", {
+  first <- mack_wolfe(v, g, peak = "A")
+  last  <- mack_wolfe(v, g, peak = "D")
+  expect_equal(first$peak, "A | k = 1")
+  # monotonic: Ap* of a peak at A is the trend in the other direction
+  expect_equal(sign(first$Astar), -sign(last$Astar))
+})
+
+test_that("`nperm` gives a Monte-Carlo p-value in [0, 1]", {
+  withr::local_options(list(signal.quiet = TRUE))
+  mw <- withr::with_seed(1, mack_wolfe(v, g, peak = "B", nperm = 50L))
+  expect_gte(mw$p_value, 0)
+  expect_lte(mw$p_value, 1)
+  expect_error(mack_wolfe(v, g, peak = "B", nperm = 2.5),
+               "`nperm` must be a single integer value.", fixed = TRUE)
+})
