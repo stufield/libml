@@ -42,3 +42,30 @@ test_that("`fit_gbm()` formula and default methods are identical", {
   expect_equal(model[-skip], model_form[-skip], ignore_formula_env = TRUE)
   expect_equal(model_form$response.name, "Species")
 })
+
+test_that("a feature named `y` is not overwritten by the response", {
+  d <- tr_iris[, -5L]
+  names(d)[1L] <- "y"
+  m <- withr::with_seed(10, {
+    fit_gbm(d, y = tr_iris$Species, distribution = "bernoulli")
+  })
+  expect_true("y" %in% m$var.names)
+  expect_length(m$var.names, 4L)
+  expect_equal(m$response.name, "y_")
+})
+
+test_that("a character response is converted to a factor (formula method)", {
+  df <- data.frame(tr_iris)
+  df$Species <- as.character(df$Species)
+  m <- withr::with_seed(10, {
+    fit_gbm(Species ~ ., data = df, distribution = "bernoulli")
+  })
+  expect_s3_class(m$class, "factor")
+  expect_equal(levels(m$class), c("setosa", "virginica"))
+  expect_equal(unname(m$class), tr_iris$Species)
+  # used to fail: "Non-binary classification model detected"
+  pred <- calc_predictions(m, df)
+  expect_equal(names(pred), c("pred_class", "prob_setosa", "prob_virginica"))
+  expect_equal(nrow(pred), nrow(df))
+  expect_equal(get_pos_class(m), "virginica")
+})

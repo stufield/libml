@@ -84,8 +84,10 @@ fit_logistic.data.frame <- function(x, y = NULL, strip = FALSE, ...) {
     if ( !is.factor(y) ) {
       y <- as.factor(y)
     }
-    x$y <- y
-    formula    <- as.formula("y ~ .")
+    # a feature already named "y" must not be overwritten
+    resp <- .unique_name("y", names(x))
+    x[[resp]] <- y
+    formula <- as.formula(paste(resp, "~ ."))
   } else {
     stop(
       "Unable to determine response variable. Please check value of `y`.",
