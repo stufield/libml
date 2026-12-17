@@ -69,16 +69,23 @@ calc_emp_auc <- function(truth, predicted, pos_class, ci95 = FALSE) {
   auc <- empAUC_cpp(roc_xy(truth, predicted, pos_class))
 
   if ( ci95 ) {
-    idx     <- which(truth == pos_class)
-    pos_vec <- predicted[idx]
-    neg_vec <- predicted[-idx]
+    pos_vec <- predicted[truth == pos_class]
+    neg_vec <- predicted[truth != pos_class]
     n_neg   <- length(neg_vec)
     n_pos   <- length(pos_vec)
-    s_pos   <- vapply(pos_vec, function(.x) mean(neg_vec > .x), double(1L))
-    s_neg   <- vapply(neg_vec, function(.x) mean(pos_vec >= .x), double(1L))
+    # DeLong placement values: a tie counts for 1/2. Without the 1/2 a tie
+    # counted 0 for a positive and 1 for a negative, which biases the SE
+    # when predictions are tied, e.g. discrete scores or votes
+    s_pos   <- vapply(pos_vec, function(.x) {
+      mean((neg_vec < .x) + 0.5 * (neg_vec == .x))
+    }, double(1L))
+    s_neg   <- vapply(neg_vec, function(.x) {
+      mean((pos_vec > .x) + 0.5 * (pos_vec == .x))
+    }, double(1L))
     auc_sd  <- sqrt(var(s_neg) / n_neg + var(s_pos) / n_pos)
     se      <- 1.959964 * auc_sd
-    list(auc = auc, lower.limit = auc - se, upper.limit = auc + se)
+    # an AUC is a probability
+    list(auc = auc, lower.limit = max(0, auc - se), upper.limit = min(1, auc + se))
   } else {
     auc
   }
