@@ -32,6 +32,15 @@ plot_manhattan <- function(data, x.lab = "Feature",
   type <- match.arg(type)
   withr::local_options(list(praise_usr = FALSE))
 
+  if ( as_pvalue && type == "log2fc" ) {
+    # `calc_univariate()` sets the p-value of a log2FC to `NA`; the guard was
+    # for `type == "median"`, which is not a `type`, so the plot was all `NA`
+    stop(
+      "The `as_pvalue = TRUE` argument is invalid for `type =` 'log2fc'.",
+      call. = FALSE
+    )
+  }
+
   if ( type == "log2fc" ) {
     stat_table <- calc_univariate(data, var = .get_response(data), test = type)
     y_lab      <- bquote(log[2] ~ (Median~Ratio))
@@ -54,12 +63,6 @@ plot_manhattan <- function(data, x.lab = "Feature",
   stat_table <- rename(stat_table, !!key)
 
   if ( as_pvalue ) {
-    if ( type == "median" ) {
-      stop(
-        "The `as_pvalue = TRUE` argument is invalid for `type =` 'median'.",
-        call. = FALSE
-      )
-    }
     y_lab <- bquote(-log[10] ~ (italic(p) - value))
   }
 
@@ -80,7 +83,7 @@ plot_manhattan <- function(data, x.lab = "Feature",
 
   if ( as_pvalue ) {
     p <- p + geom_hline(yintercept = c(2, 3, 4), linetype = "dashed",
-                        size = 0.25, color = "blue")
+                        linewidth = 0.25, color = "blue")
   }
   p
 }
