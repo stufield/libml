@@ -149,3 +149,35 @@ test_that("`roc_xy()` is a diagonal when all predictions are tied", {
   expect_equal(xy[nrow(xy), ], c(x = 1, y = 1))
   expect_equal(calc_emp_auc(c("a", "b", "a", "b"), rep(0.5, 4L), "b"), 0.5)
 })
+
+# C++ alternatives ----
+test_that("the 2 `roc_xy` C++ algorithms agree, incl. ties", {
+  # `roc_xy_cpp2()` is an alternative (faster) algorithm, not yet used
+  for ( seed in 1:6 ) {
+    withr::with_seed(seed, {
+      n    <- 40L
+      cl   <- sample(c("a", "b"), n, replace = TRUE)
+      p    <- if ( seed %% 2 ) round(runif(n), 1) else runif(n)  # ties, or not
+    })
+    o <- order(p, decreasing = TRUE)
+    expect_equal(roc_xy_cpp2(cl[o], p[o], "b"), roc_xy_cpp(cl[o], p[o], "b"))
+  }
+})
+
+test_that("`eval_cut_cpp()` returns the counts and rates at a cutoff", {
+  truth <- c("a", "a", "b", "b", "b", "a")
+  pred  <- c(0.1, 0.6, 0.4, 0.8, 0.9, 0.2)
+  res   <- eval_cut_cpp(truth, pred, "b", 0.5)
+  expect_named(res, c("cutoff", "tp", "fn", "fp", "tn", "sensitivity",
+                      "specificity", "ppv", "npv", "mcc"))
+  expect_equal(res[c("tp", "fn", "fp", "tn")], c(tp = 2, fn = 1, fp = 1, tn = 2))
+  expect_equal(res[["sensitivity"]], 2 / 3)
+  expect_equal(res[["specificity"]], 2 / 3)
+  expect_equal(res[["ppv"]], 2 / 3)
+  expect_equal(res[["npv"]], 2 / 3)
+  expect_equal(res[["mcc"]], ((2 * 2) - (1 * 1)) / sqrt(3 * 3 * 3 * 3))
+  # a prediction equal to the cutoff is a positive
+  expect_equal(eval_cut_cpp(truth, pred, "b", 0.6)[["tp"]], 2)
+  # a missing cutoff has no MCC
+  expect_true(is.na(eval_cut_cpp(truth, pred, "b", NA_real_)[["mcc"]]))
+})
