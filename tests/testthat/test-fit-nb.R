@@ -78,3 +78,89 @@ test_that("`libml_nb` plot method unit test", {
   expect_error(plot(nb3c, iris, plot.type = "log"))
   expect_error(plot(nb3cd, plot.type = "log"))
 })
+
+# Unused levels ----
+test_that("an unused factor level is dropped, and does not misalign classes", {
+  # the tables had 2 rows (classes) but `$levels` had 3, so `predict()`
+  #   recycled the likelihood matrix: "setosa" rows were "virginica"
+  d <- iris2
+  d$Species <- factor(d$Species, levels = c(levels(d$Species), "extra"))
+  m <- expect_no_error(fit_nb(Species ~ ., data = d))
+  expect_equal(m$levels, c("setosa", "virginica"))
+  expect_equal(unname(unlist(lapply(m$tables, nrow))), rep(2L, 4L))
+  expect_equal(predict(m, d, type = "class"),
+               predict(nb2c, iris2, type = "class"))
+  expect_equal(predict(m, d), predict(nb2c, iris2))
+})
+
+# predict ----
+test_that("`predict()` errors clearly if features are missing from `newdata`", {
+  # was "All features must be numeric."
+  expect_error(predict(nb2c, iris2[, c("Sepal.Length", "Petal.Length")]),
+               "Model features missing from `newdata`: 'Sepal.Width', 'Petal.Width'")
+  expect_error(predict(nb2c, data.frame(a = 1:3)),
+               "No common features between `model` and `newdata`.",
+               fixed = TRUE)
+  expect_error(predict(nb2c, transform(iris2, Sepal.Length = "a")),
+               "All features must be numeric.", fixed = TRUE)
+})
+
+test_that("`predict()` ignores extra columns, in any order", {
+  nd <- iris2[, c("Species", rev(names(iris2)[1:4]))]
+  expect_equal(predict(nb2c, nd), predict(nb2c, iris2))
+})
+
+test_that("`predict()` with `threshold` limits the likelihoods", {
+  p <- predict(nb2c, iris2, threshold = 0.01)
+  expect_false(isTRUE(all.equal(p, predict(nb2c, iris2))))
+  expect_error(predict(nb2c, iris2, threshold = "a"),
+               "`threshold` must be a scalar double.", fixed = TRUE)
+})
+
+# Input checks ----
+test_that("`fit_nb()` checks its input", {
+  df <- data.frame(iris2[, 1:4])
+  expect_warning(fit_nb(df, y = as.character(iris2$Species)),
+                 "will perform better if `y` is a factor")
+  expect_error(fit_nb(df$Sepal.Length, y = iris2$Species),
+               "Argument `x` appears to be a vector")
+  d <- df
+  d$y <- iris2$Species
+  expect_error(fit_nb(d, y = iris2$Species),
+               "The variable 'y' is included in the predictors")
+  expect_error(fit_nb(Species ~ ., data = as.matrix(iris2[, 1:4])),
+               "handles data frames only")
+})
+
+test_that("`fit_nb()` default, formula and `tr_data` methods agree", {
+  m_form <- fit_nb(Species ~ ., data = tr_iris)
+  m_tr   <- fit_nb(tr_iris)
+  m_def  <- fit_nb(data.frame(tr_iris[, -5L]), y = tr_iris$Species)
+  expect_equal(m_form$tables, m_tr$tables, ignore_attr = TRUE)
+  expect_equal(m_form$tables, m_def$tables, ignore_attr = TRUE)
+  expect_equal(m_form$apriori, m_def$apriori, ignore_attr = TRUE)
+  expect_equal(m_tr$response, "Species")
+})
+
+test_that("`print()` for `libml_nb` shows the call and parameters", {
+  expect_output(print(nb2c), "Robust Naive Bayes Classifier")
+  expect_output(print(nb2c), "A-priori probabilities")
+  out <- capture.output(res <- print(nb2c))
+  expect_s3_class(res, "tbl_df")
+  expect_equal(res$parameter[1:2], c("setosa_mu", "virginica_mu"))
+})
+
+test_that("`get_model_features()` and `get_model_coef()` work for `libml_nb`", {
+  expect_equal(get_model_features(nb2c), names(iris2)[1:4])
+  expect_null(get_model_coef(nb2c))
+})
+
+test_that("`check_nb_bias()` flags features with an excessive influence", {
+  ok <- matrix(c(0.5, 0.4, 0.3, 0.6), nrow = 2L, byrow = TRUE,
+               dimnames = list(c("a", "b"), c("f1", "f2")))
+  expect_null(check_nb_bias(ok))
+  # the log-likelihood of f1 is ~0 for class b: ratio of f2 to f1 is huge
+  bad <- matrix(c(0.5, 0.4, 0.999999, 0.1), nrow = 2L, byrow = TRUE,
+                dimnames = list(c("a", "b"), c("f1", "f2")))
+  expect_equal(check_nb_bias(bad), "f2")
+})

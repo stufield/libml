@@ -60,7 +60,8 @@ default method. Currently not used in the \code{predict} or \code{print} S3 meth
 but is used in the S3 plot methods.}
 
 \item{y}{\code{factor(n)}. If not passing a formula, a factor with
-true class names for each sample (row) in \code{x}.}
+true class names for each sample (row) in \code{x}. Unused factor levels
+are dropped.}
 
 \item{mad}{\code{logical(1)}. Should non-parametric approximations be
 applied during the parameter estimation procedure. See \code{Details}.}

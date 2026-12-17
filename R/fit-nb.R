@@ -18,7 +18,8 @@
 #'   [plot.libml_nb()]) or [print.libml_nb()]), either a
 #'   `libml_nb` or `naiveBayes` object.
 #' @param y `factor(n)`. If not passing a formula, a factor with
-#'   true class names for each sample (row) in `x`.
+#'   true class names for each sample (row) in `x`. Unused factor levels
+#'   are dropped.
 #' @param mad `logical(1)`. Should non-parametric approximations be
 #'   applied during the parameter estimation procedure. See `Details`.
 #' @param laplace `double(1)`. Positive controlling Laplace smoothing.
@@ -71,6 +72,11 @@ fit_nb.default <- function(x, y, mad = FALSE, laplace = 0,
       "The `y` argument is a ", value(class(y)), " class vector, methods ",
       "will perform better if `y` is a factor.", call. = FALSE
     )
+  } else {
+    # an unused level has no row in the tables (`tapply()` drops it), but
+    # was in `$levels`: the classes of the likelihood matrix in `predict()`
+    # were then misaligned, and gave the wrong class silently
+    y <- droplevels(y)
   }
   if ( is.null(dim(x)) ) {
     stop(
@@ -234,8 +240,15 @@ predict.libml_nb <- function(object, newdata,
   features  <- match(names(object$tables), new_names)  # matched index col #
   features  <- new_names[features]
 
-  if ( length(features) == 0L ) {
+  if ( all(is.na(features)) ) {
     stop("No common features between `model` and `newdata`.", call. = FALSE)
+  }
+
+  if ( anyNA(features) ) {
+    stop(
+      "Model features missing from `newdata`: ",
+      value(names(object$tables)[is.na(features)]), call. = FALSE
+    )
   }
 
   isnumeric <- vapply(newdata, is.numeric, FUN.VALUE = NA)
