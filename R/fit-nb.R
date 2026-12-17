@@ -420,7 +420,7 @@ plot.libml_nb <- function(x, data, features, x_lab = "value",
       )
     }
     pos_class <- get_pos_class(x)
-    pred <- calc_predictions(x, newdata = data, type = type)
+    pred <- calc_predictions(x, newdata = data)
     gg   <- plot_log_odds(
       truth     = data[[response]],
       predicted = pred[[paste0("prob_", pos_class)]],
