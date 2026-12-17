@@ -28,8 +28,9 @@ add_ss_box <- function(x, col = "black", alpha = 0.35) {
   stopifnot(
     "`x` must be a 2x2 tibble or matrix." = identical(dim(x), c(2L, 2L))
   )
-  .add_box(left   = 1 - x[2L, 1L],
-           right  = 1 - x[2L, 2L],
+  # `1 - specificity`: the *upper* limit of the specificity is on the left
+  .add_box(left   = 1 - x[2L, 2L],
+           right  = 1 - x[2L, 1L],
            bottom = x[1L, 1L],
            top    = x[1L, 2L],
            col    = col,
@@ -73,6 +74,12 @@ calc_joint_CI95 <- function(sens, spec, n.controls, n.cases) {
 
 #' Adds a background box to an existing plot area.
 #'
+#' All 4 sides are required (`add_ss_box()` always has them). It used to
+#'   default the missing sides to `graphics::par("usr")`, which is *base*
+#'   graphics, and is called whether the sides were given or not. That
+#'   opened a graphics device: `plot_emp_roc()` wrote an `Rplots.pdf` in the
+#'   working directory of any non-interactive session.
+#'
 #' @param bottom Value for the bottom of the box.
 #' @param top Value for the top of the box.
 #' @param left Value for the left side of the box.
@@ -82,16 +89,9 @@ calc_joint_CI95 <- function(sens, spec, n.controls, n.cases) {
 #'
 #' @author Stu Field, Amanda Hiser
 #'
-#' @importFrom graphics par
 #' @importFrom ggplot2 annotate
 #' @noRd
-.add_box <- function(bottom = NULL, top = NULL, left = NULL,
-                     right = NULL, col, alpha) {
-  par <- par("usr")  # nolint: undesirable_linter.
-  bottom <- bottom %||% par[3L]
-  left   <- left %||% par[1L]
-  top    <- top %||% par[4L]
-  right  <- right %||% par[2L]
+.add_box <- function(bottom, top, left, right, col, alpha) {
   annotate("rect", xmin = left, xmax = right, ymin = bottom, ymax = top,
            fill = col, alpha = alpha)
 }
