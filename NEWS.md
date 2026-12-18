@@ -11,6 +11,7 @@
   maximum subtracted before `exp()`, and a ratio of `NaN` is not a bias. The
   result is the same for values near the data.
 
+
 # libml 0.1.0
 
 ## Breaking changes
