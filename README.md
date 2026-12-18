@@ -5,8 +5,16 @@
 
 <!-- badges: start -->
 
+![GitHub
+version](https://img.shields.io/badge/Version-0.1.0-success.svg?style=flat&logo=github)
+[![R-CMD-check](https://github.com/stufield/libml/workflows/R-CMD-check/badge.svg)](https://github.com/stufield/libml/actions)
+[![](https://cranlogs.r-pkg.org/badges/grand-total/libml)](https://cran.r-project.org/package=libml)
+[![Codecov test
+coverage](https://codecov.io/gh/stufield/libml/branch/main/graph/badge.svg)](https://app.codecov.io/gh/stufield/libml?branch=main)
+[![Lifecycle:
+stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![License:
-GPL-3](https://img.shields.io/badge/License-GPL3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://choosealicense.com/licenses/mit/)
 <!-- badges: end -->
 
 ## Overview
@@ -21,7 +29,11 @@ cross-validation, classification performance, and ROC plotting.
 ## Custom Installation
 
 ``` r
-remotes::install_github("libml")
+# current dev version
+remotes::install_github("stufield/libml")
+
+# or a specific version
+remotes::install_github("stufield/libml@v0.1.0")
 ```
 
 ------------------------------------------------------------------------
@@ -39,12 +51,3 @@ library(libml)
 ``` r
 library(help = libml)
 ```
-
-## Notes about the package
-
-- The `libml` package is easy to use.
-- There is some cool stuff we can do.
-
-------------------------------------------------------------------------
-
-#### LICENSE
