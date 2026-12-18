@@ -28,9 +28,6 @@ jobs:
             any::remotes
             any::desc
             any::rmarkdown
-            github::stufield/helpr
-            github::stufield/wranglr
-            github::SomaLogic/SomaPlotr
             local::.
  
       - name: Render README

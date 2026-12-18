@@ -35,7 +35,6 @@ jobs:
             any::pkgdown
             github::stufield/helpr
             github::stufield/wranglr
-            github::SomaLogic/SomaPlotr
             local::.
           needs: website
 
