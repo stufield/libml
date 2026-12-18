@@ -266,31 +266,36 @@ predict.libml_nb <- function(object, newdata,
     sd_vec <- pars[, "sigma"]
     sd_vec[sd_vec == 0] <- 1e-06  # limit sd=0 (??? sgf???)
     sample_vec <- rep(row, each = L)
-    probs <- dnorm(sample_vec, mean = mu_vec, sd = sd_vec)
+    # the log of the densities: the density itself underflows to 0 (and the
+    #   posterior to 0/0 = NaN) for a value far from the mean of both classes
+    log_probs <- dnorm(sample_vec, mean = mu_vec, sd = sd_vec, log = TRUE)
 
     if ( !is.null(threshold) ) {
       stopifnot(
         "`threshold` must be a scalar double." = is_dbl(threshold)
       )
+      probs <- exp(log_probs)
       probs[probs < threshold] <- threshold
       probs[probs > 1 - threshold] <- 1 - threshold
+      log_probs <- log(probs)
     }
 
-    likelihood <- matrix(probs, nrow = L, dimnames = list(levs, features))
+    log_lik <- matrix(log_probs, nrow = L, dimnames = list(levs, features))
 
     # check excessive feature bias
-    if ( !is.null(flag <- check_nb_bias(likelihood)) ) {
+    if ( !is.null(flag <- check_nb_bias(log_lik)) ) {
       warning(
         "Features heavily influencing the ",
         "Bayes likelihood: ", value(flag), call. = FALSE
       )
     }
 
-    likelihood <- rowSums(log(likelihood))
-    posterior  <- likelihood + prior
+    posterior <- rowSums(log_lik) + prior
 
     if ( type != "class" ) {
-      posterior <- exp(posterior) / sum(exp(posterior))
+      # subtract the max: the sum of the exp() of very small numbers is 0
+      posterior <- exp(posterior - max(posterior))
+      posterior <- posterior / sum(posterior)
     }
     posterior
   }, simplify = FALSE) |> dplyr::bind_rows()
@@ -443,10 +448,10 @@ plot.naiveBayes <- plot.libml_nb
 #' Catch (warning) for excessive feature bias in naiveBayes likelihoods
 #'   during the prediction of a naive Bayes model for a single sample.
 #'
-#' @param likelihoods A `matrix` or `tibble` class object with the
+#' @param log_lik A `matrix` or `tibble` class object with the
 #'   rows as the possible classes (>= 2) and the columns as the features.
-#'   Likelihoods should not yet be log-transformed and entries should be as they
-#'   come from [dnorm()].
+#'   The *log*-likelihoods, as they come from `dnorm(log = TRUE)`: the
+#'   likelihood of a value far from the data is 0 (`-Inf`).
 #' @param max_lr `numeric(1)`. The threshold maximum allowed log-likelihood ratio.
 #'
 #' @return `check_nb_bias`: `NULL` if none are detected. If excessive influence
@@ -457,13 +462,13 @@ plot.naiveBayes <- plot.libml_nb
 #' lik <- matrix(runif(6), ncol = 3)
 #' rownames(lik) <- c("control", "disease")
 #' colnames(lik) <- c("p1", "p2", "p3")
-#' log(lik)
-#' check_nb_bias(lik)
-#' check_nb_bias(lik, max_lr = 1) # set a low threshold
+#' check_nb_bias(log(lik))
+#' check_nb_bias(log(lik), max_lr = 1) # set a low threshold
 #' @noRd
-check_nb_bias <- function(likelihoods, max_lr = 1e04) {
-  lr <- apply(log(likelihoods), 1L, function(.x) .x / .x[1L]) |>
+check_nb_bias <- function(log_lik, max_lr = 1e04) {
+  lr <- apply(log_lik, 1L, function(.x) .x / .x[1L]) |>
     abs() |> t()
+  lr[is.nan(lr)] <- 0    # -Inf / -Inf, or 0/0: the same in each class
   if ( any(lr > max_lr) ) {
     names(keep_it(colSums(lr >= max_lr) > 0, function(x) x > 0))
   } else {
