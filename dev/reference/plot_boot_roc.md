@@ -78,15 +78,6 @@ n <- 75
 true <- rep(c("control", "disease"), each = n)
 pred <- withr::with_seed(1, c(rnorm(n, 0.2, 0.3), rnorm(n, 0.8, 0.3)))
 plot_boot_roc(true, pred, pos_class = "disease", nboot = 200, color = "blue")
-#> Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
-#> ℹ Please use `linewidth` instead.
-#> ℹ The deprecated feature was likely used in the libml package.
-#>   Please report the issue to the authors.
-#> Warning: The `size` argument of `element_line()` is deprecated as of ggplot2
-#> 3.4.0.
-#> ℹ Please use the `linewidth` argument instead.
-#> ℹ The deprecated feature was likely used in the libml package.
-#>   Please report the issue to the authors.
 
 
 # add layer

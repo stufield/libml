@@ -73,7 +73,7 @@ plot(
 - y:
 
   `factor(n)`. If not passing a formula, a factor with true class names
-  for each sample (row) in `x`.
+  for each sample (row) in `x`. Unused factor levels are dropped.
 
 - mad:
 

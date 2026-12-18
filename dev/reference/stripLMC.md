@@ -19,10 +19,12 @@ stripLMC(x)
 ## Value
 
 A stripped down (size) `"lm"` or `"glm"` object. For `"lm"` class,
-removes or sets -\> 0 these elements: - `model` - `fitted` - `assign` -
-`effects` - `xlevels` For `"glm"` class, removes or sets to `0` these
-elements: - `linear.predictors` - `terms` - `formula` - `family`
-(`family`, `link`, `linkfun`, and `linkinv` remain)
+removes or sets -\> 0 these elements: - `y`, `x`, `model` -
+`fitted.values` - `assign` - `effects` - `xlevels` - `call` For `"glm"`
+class, removes or sets to `0` these elements: - `model`, `data` -
+`fitted.values`, `linear.predictors` - `effects`, `weights` - `call` -
+parts of `family` (`family`, `link`, `linkfun`, and `linkinv` remain) -
+the environments of `terms`, `formula` and `family`
 
 ## See also
 
@@ -51,11 +53,11 @@ fat_glm <- function() {
 lobstr::obj_size(fat_lm())
 #> 823 kB
 lobstr::obj_size(stripLMC(fat_lm()))
-#> 17.94 kB
+#> 17.52 kB
 
 # GLM
 lobstr::obj_size(fat_glm())
 #> 883.91 kB
 lobstr::obj_size(stripLMC(fat_glm()))
-#> 37.74 kB
+#> 37.31 kB
 ```

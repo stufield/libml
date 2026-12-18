@@ -61,9 +61,9 @@ withr::with_seed(122, {
   pred <- runif(n)
 })
 get_max_cutoff(true, pred, "disease")
-#> [1] 0.763952
+#> [1] 0.1727458
 
 # via specificity
 get_spec_cutoff(true, pred, 0.4, "disease")
-#> [1] 0.5366686
+#> [1] 0.4474412
 ```

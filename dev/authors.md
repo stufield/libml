@@ -8,11 +8,11 @@
 ## Citation
 
 Field S (2026). *libml: Library of Machine Learning Building*. R package
-version 0.0.1.9000.
+version 0.1.0.9000.
 
     @Manual{,
       title = {libml: Library of Machine Learning Building},
       author = {Stu Field},
       year = {2026},
-      note = {R package version 0.0.1.9000},
+      note = {R package version 0.1.0.9000},
     }
