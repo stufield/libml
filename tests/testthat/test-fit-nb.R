@@ -117,6 +117,47 @@ test_that("`predict()` with `threshold` limits the likelihoods", {
                "`threshold` must be a scalar double.", fixed = TRUE)
 })
 
+# Far from the data ----
+test_that("`predict()` is not an error far from the data, where the density is 0", {
+  far <- iris2[1:3, ]
+  far$Sepal.Length <- c(1e3, -1e3, 1e4)    # the density is 0 in both classes
+  p <- suppressWarnings(predict(nb2c, far))   # was `if (NA)`: an error
+  expect_false(anyNA(p))
+  expect_equal(rowSums(p), rep(1, 3L), ignore_attr = TRUE)
+  expect_true(all(p == 0 | p == 1))            # all of it to 1 class
+  cls <- suppressWarnings(predict(nb2c, far, type = "class"))
+  expect_s3_class(cls, "factor")
+  expect_false(anyNA(cls))
+})
+
+test_that("`predict()` with many features does not underflow to `NaN`", {
+  # the posterior of each class is exp(-1000s): 0/0 = `NaN` for both
+  withr::local_seed(1L)
+  many <- as.data.frame(matrix(rnorm(40L * 300L), 40L, 300L))
+  many$y <- factor(rep(c("a", "b"), 20L))
+  fit <- fit_nb(y ~ ., data = many)
+  p <- suppressWarnings(predict(fit, many[1:3, -301L] * 3))
+  expect_false(anyNA(p))
+  expect_equal(rowSums(p), rep(1, 3L), ignore_attr = TRUE)
+})
+
+test_that("`predict()` is the same as before for values near the data", {
+  p <- predict(nb2c, iris2)
+  expect_equal(rowSums(p), rep(1, nrow(iris2)), ignore_attr = TRUE)
+  # the posterior from the likelihoods, not their logs
+  dens <- function(i, cls) {
+    prod(vapply(names(nb2c$tables), function(ft) {
+      pars <- nb2c$tables[[ft]][cls, ]
+      dnorm(iris2[[ft]][i], pars[["mu"]], pars[["sigma"]])
+    }, 1))
+  }
+  i <- 7L
+  num <- vapply(nb2c$levels, function(cls) {
+    dens(i, cls) * prop.table(nb2c$apriori)[[cls]]
+  }, 1)
+  expect_equal(unlist(p[i, ]), num / sum(num), ignore_attr = TRUE)
+})
+
 # Input checks ----
 test_that("`fit_nb()` checks its input", {
   df <- data.frame(iris2[, 1:4])
@@ -158,11 +199,20 @@ test_that("`get_model_features()` and `get_model_coef()` work for `libml_nb`", {
 test_that("`check_nb_bias()` flags features with an excessive influence", {
   ok <- matrix(c(0.5, 0.4, 0.3, 0.6), nrow = 2L, byrow = TRUE,
                dimnames = list(c("a", "b"), c("f1", "f2")))
-  expect_null(check_nb_bias(ok))
+  expect_null(check_nb_bias(log(ok)))      # the log-likelihoods
   # the log-likelihood of f1 is ~0 for class b: ratio of f2 to f1 is huge
   bad <- matrix(c(0.5, 0.4, 0.999999, 0.1), nrow = 2L, byrow = TRUE,
                 dimnames = list(c("a", "b"), c("f1", "f2")))
-  expect_equal(check_nb_bias(bad), "f2")
+  expect_equal(check_nb_bias(log(bad)), "f2")
+  expect_null(check_nb_bias(log(bad), max_lr = 1e12))
+})
+
+test_that("`check_nb_bias()` is not an error for a likelihood of 0 (log = -Inf)", {
+  # -Inf / -Inf is `NaN`: "missing value where TRUE/FALSE needed" in an `if ()`
+  zero <- matrix(0, nrow = 2L, ncol = 2L,
+                 dimnames = list(c("a", "b"), c("f1", "f2"))) |> log()
+  expect_no_error(res <- check_nb_bias(zero))
+  expect_null(res)
 })
 
 # Discrete and integer predictors ----
