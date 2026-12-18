@@ -1,3 +1,16 @@
+# libml (development version)
+
+## Bug fixes
+
+* `predict()` for `libml_nb` was an error ("missing value where TRUE/FALSE
+  needed") for a value far from the mean of both classes (e.g. an outlier, or a
+  new sample on another scale), and gave `NaN` for many features. The density
+  of such a value is 0 in each class, so its log is `-Inf` and the check for
+  features with an excessive influence had `-Inf / -Inf`. The posterior is now
+  calculated from the log of the densities (`dnorm(log = TRUE)`), with the
+  maximum subtracted before `exp()`, and a ratio of `NaN` is not a bias. The
+  result is the same for values near the data.
+
 # libml 0.1.0
 
 ## Breaking changes
