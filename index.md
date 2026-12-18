@@ -1,9 +1,5 @@
 # The `libml` package
 
-``` R
-## [1] "en_US.UTF-8"
-```
-
 ## Overview
 
 The `libml` package contains general functions necessary for the
