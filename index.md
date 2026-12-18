@@ -1,5 +1,9 @@
 # The `libml` package
 
+``` R
+## [1] "en_US.UTF-8"
+```
+
 ## Overview
 
 The `libml` package contains general functions necessary for the
@@ -13,7 +17,11 @@ cross-validation, classification performance, and ROC plotting.
 
 ``` r
 
-remotes::install_github("libml")
+# current dev version
+remotes::install_github("stufield/libml")
+
+# or a specific version
+remotes::install_github("stufield/libml@v0.1.0")
 ```
 
 ------------------------------------------------------------------------
@@ -34,12 +42,3 @@ library(libml)
 
 library(help = libml)
 ```
-
-## Notes about the package
-
-- The `libml` package is easy to use.
-- There is some cool stuff we can do.
-
-------------------------------------------------------------------------
-
-#### LICENSE
