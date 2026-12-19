@@ -7,13 +7,11 @@ DG
 DeLong
 DeLong's
 emp
-FC
 FN
 FP
 Fawcett
 Gaspe
 gauss
-Gini
 gini
 glm
 Grolemund
@@ -22,7 +20,6 @@ Hiser
 JM
 JT
 Jonckheere
-KKNN
 kknn
 Lifecycle
 Mehan
@@ -40,14 +37,12 @@ sd
 tada
 TP
 Terpstra
-Tibble
 Youden
 Youden's
 al
 auc
 behaviour
 biomarker
-coercible
 dplyr
 epanechnikov
 et
@@ -63,7 +58,6 @@ nb
 pre
 proteomic
 purrr
-reproducibility
 setosa
 tibble
 tidyverse
